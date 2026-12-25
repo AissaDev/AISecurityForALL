@@ -16,15 +16,12 @@ import java.util.UUID;
 /**
  * Domain engine for pre-enrolled, request-based access.
  *
- * <p>This module deliberately does not implement WebAuthn itself. A production
- * adapter must verify the complete WebAuthn assertion (challenge, origin,
- * RP ID hash, signature, user presence/verification and credential status)
- * with a maintained, reviewed library.</p>
+ * The public request receipt is generic. A random request handle lets only
+ * the initiating browser session poll for its result. A trusted device
+ * approves the request; it never receives the browser's access grant.
  *
- * <p>The public request response is identical for unknown, blocked and
- * eligible identities. The notification adapter must enqueue delivery
- * asynchronously and must never put the challenge in a URL, email link,
- * application log or analytics event.</p>
+ * The WebAuthn verifier and notification transport are ports. Production
+ * adapters must perform full WebAuthn validation and secure push delivery.
  */
 public final class AccessRequestEngine {
     public static final String PUBLIC_RESPONSE_MESSAGE =
@@ -35,6 +32,7 @@ public final class AccessRequestEngine {
     private final IdentityDirectory identities;
     private final ChallengeRepository challenges;
     private final GrantRepository grants;
+    private final RequestRepository requests;
     private final NotificationPort notifications;
     private final WebAuthnAssertionVerifier assertionVerifier;
     private final AccessPolicy policy;
@@ -47,6 +45,7 @@ public final class AccessRequestEngine {
             IdentityDirectory identities,
             ChallengeRepository challenges,
             GrantRepository grants,
+            RequestRepository requests,
             NotificationPort notifications,
             WebAuthnAssertionVerifier assertionVerifier,
             AccessPolicy policy,
@@ -57,6 +56,7 @@ public final class AccessRequestEngine {
         this.identities = Objects.requireNonNull(identities, "identities");
         this.challenges = Objects.requireNonNull(challenges, "challenges");
         this.grants = Objects.requireNonNull(grants, "grants");
+        this.requests = Objects.requireNonNull(requests, "requests");
         this.notifications = Objects.requireNonNull(notifications, "notifications");
         this.assertionVerifier = Objects.requireNonNull(assertionVerifier, "assertionVerifier");
         this.policy = Objects.requireNonNull(policy, "policy");
@@ -67,25 +67,37 @@ public final class AccessRequestEngine {
     }
 
     /**
-     * Initiates a private-access request. The returned receipt never discloses
-     * whether an identity exists. Challenge material is sent only to a
-     * previously enrolled device through the trusted notification port.
+     * Initiates private access. The request handle is random and bound to the
+     * initiating browser session; it is not an authentication credential.
+     * The public message is the same for unknown and eligible identities.
      */
     public AccessRequestReceipt requestAccess(AccessRequestCommand command) {
         Objects.requireNonNull(command, "command");
-        Optional<EnrolledIdentity> candidate = identities.findByOpaqueHandle(command.opaqueIdentityHandle());
+
+        Instant issuedAt = clock.instant();
+        String requestHandle = generateToken();
+        String requestHandleHash = sha256Url(requestHandle);
+        requests.saveRequest(new AccessRequestRecord(
+                requestHandleHash,
+                command.sessionBinding(),
+                issuedAt,
+                issuedAt.plus(challengeTtl),
+                Optional.empty()));
+
+        Optional<EnrolledIdentity> candidate =
+                identities.findByOpaqueHandle(command.opaqueIdentityHandle());
 
         if (candidate.isPresent()) {
             EnrolledIdentity identity = candidate.get();
             if (identity.isActive() && identity.hasCredential(command.deviceCredentialId())) {
-                Instant issuedAt = clock.instant();
                 String challengeToken = generateToken();
-                String tokenHash = sha256Url(challengeToken);
+                String challengeTokenHash = sha256Url(challengeToken);
                 UUID challengeId = UUID.randomUUID();
 
                 ChallengeRecord record = new ChallengeRecord(
                         challengeId,
-                        tokenHash,
+                        challengeTokenHash,
+                        requestHandleHash,
                         identity.identityId(),
                         command.sessionBinding(),
                         command.deviceCredentialId(),
@@ -109,32 +121,33 @@ public final class AccessRequestEngine {
                             issuedAt,
                             record.expiresAt()));
                 } catch (RuntimeException deliveryFailure) {
-                    // Fail closed: a request that could not be delivered must not remain approvable.
-                    challenges.revokeChallenge(tokenHash);
+                    // Fail closed; the browser receives the same generic receipt.
+                    challenges.revokeChallenge(challengeTokenHash);
                 }
             }
         }
 
-        return new AccessRequestReceipt(true, PUBLIC_RESPONSE_MESSAGE);
+        return new AccessRequestReceipt(true, PUBLIC_RESPONSE_MESSAGE, requestHandle);
     }
 
     /**
-     * Validates an approval and creates a short-lived, context-bound grant.
-     * The challenge is consumed atomically only after proof and policy checks.
+     * Called by the trusted-device channel after validating a passkey assertion.
+     * No browser session binding is accepted from that device: the original
+     * binding is read from the server-side challenge record.
      */
     public Optional<AccessGrant> approveAccess(AccessApprovalCommand command) {
         Objects.requireNonNull(command, "command");
-        String tokenHash = sha256Url(command.challengeToken());
+        String challengeTokenHash = sha256Url(command.challengeToken());
         Instant now = clock.instant();
 
-        Optional<ChallengeRecord> candidate = challenges.findChallengeByTokenHash(tokenHash);
+        Optional<ChallengeRecord> candidate =
+                challenges.findChallengeByTokenHash(challengeTokenHash);
         if (candidate.isEmpty()) {
             return Optional.empty();
         }
 
         ChallengeRecord challenge = candidate.get();
         if (!challenge.expiresAt().isAfter(now)
-                || !challenge.sessionBinding().equals(command.sessionBinding())
                 || !challenge.deviceCredentialId().equals(command.deviceCredentialId())) {
             return Optional.empty();
         }
@@ -175,16 +188,13 @@ public final class AccessRequestEngine {
         } catch (RuntimeException policyFailure) {
             permitted = false;
         }
-        if (!permitted) {
-            return Optional.empty();
-        }
-
-        if (!challenges.consumeIfCurrent(tokenHash, challenge.challengeId(), now)) {
+        if (!permitted || !challenges.consumeIfCurrent(challengeTokenHash, challenge.challengeId(), now)) {
             return Optional.empty();
         }
 
         String grantToken = generateToken();
-        Instant expiresAt = now.plus(grantTtl);
+        Instant grantExpiresAt = now.plus(grantTtl);
+        AccessGrant grant = new AccessGrant(grantToken, grantExpiresAt);
         grants.saveGrant(new AccessGrantRecord(
                 sha256Url(grantToken),
                 identity.identityId(),
@@ -194,9 +204,50 @@ public final class AccessRequestEngine {
                 challenge.resource(),
                 challenge.action(),
                 now,
-                expiresAt));
+                grantExpiresAt));
 
-        return Optional.of(new AccessGrant(grantToken, expiresAt));
+        boolean deliveredToOriginatingSession = requests.markApproved(
+                challenge.requestHandleHash(), grant, now);
+        if (!deliveredToOriginatingSession) {
+            grants.revokeGrant(sha256Url(grantToken));
+            return Optional.empty();
+        }
+        return Optional.of(grant);
+    }
+
+    /**
+     * Only the browser session that initiated the request can retrieve its
+     * approved grant. Unknown handles and wrong-session polling are indistinguishable.
+     */
+    public AccessRequestPollResult pollRequest(String requestHandle, String sessionBinding) {
+        requireText(requestHandle, "requestHandle");
+        requireText(sessionBinding, "sessionBinding");
+
+        Optional<AccessRequestRecord> found =
+                requests.findRequestByHandleHash(sha256Url(requestHandle));
+        if (found.isEmpty()) {
+            return new AccessRequestPollResult(RequestStatus.PENDING, Optional.empty());
+        }
+
+        AccessRequestRecord request = found.get();
+        if (!constantTimeEquals(request.sessionBinding(), sessionBinding)) {
+            return new AccessRequestPollResult(RequestStatus.PENDING, Optional.empty());
+        }
+
+        Instant now = clock.instant();
+        if (!request.expiresAt().isAfter(now)) {
+            return new AccessRequestPollResult(RequestStatus.EXPIRED, Optional.empty());
+        }
+
+        if (request.approvedGrant().isPresent()) {
+            AccessGrant grant = request.approvedGrant().get();
+            if (grant.expiresAt().isAfter(now)) {
+                return new AccessRequestPollResult(RequestStatus.APPROVED, Optional.of(grant));
+            }
+            return new AccessRequestPollResult(RequestStatus.EXPIRED, Optional.empty());
+        }
+
+        return new AccessRequestPollResult(RequestStatus.PENDING, Optional.empty());
     }
 
     private String generateToken() {
@@ -215,6 +266,12 @@ public final class AccessRequestEngine {
         }
     }
 
+    private static boolean constantTimeEquals(String left, String right) {
+        return MessageDigest.isEqual(
+                left.getBytes(StandardCharsets.UTF_8),
+                right.getBytes(StandardCharsets.UTF_8));
+    }
+
     private static Duration requirePositive(Duration value, String name) {
         Objects.requireNonNull(value, name);
         if (value.isZero() || value.isNegative()) {
@@ -230,6 +287,7 @@ public final class AccessRequestEngine {
     }
 
     public enum IdentityStatus { ACTIVE, SUSPENDED, BLOCKED }
+    public enum RequestStatus { PENDING, APPROVED, EXPIRED }
 
     public record EnrolledIdentity(
             String identityId,
@@ -263,7 +321,19 @@ public final class AccessRequestEngine {
         }
     }
 
-    public record AccessRequestReceipt(boolean accepted, String message) { }
+    public record AccessRequestReceipt(boolean accepted, String message, String requestHandle) {
+        public AccessRequestReceipt {
+            Objects.requireNonNull(message, "message");
+            requireText(requestHandle, "requestHandle");
+        }
+    }
+
+    public record AccessRequestPollResult(RequestStatus status, Optional<AccessGrant> grant) {
+        public AccessRequestPollResult {
+            Objects.requireNonNull(status, "status");
+            grant = Objects.requireNonNull(grant, "grant");
+        }
+    }
 
     public record AccessNotification(
             UUID challengeId,
@@ -290,12 +360,10 @@ public final class AccessRequestEngine {
 
     public record AccessApprovalCommand(
             String challengeToken,
-            String sessionBinding,
             String deviceCredentialId,
             byte[] signedAssertion) {
         public AccessApprovalCommand {
             requireText(challengeToken, "challengeToken");
-            requireText(sessionBinding, "sessionBinding");
             requireText(deviceCredentialId, "deviceCredentialId");
             Objects.requireNonNull(signedAssertion, "signedAssertion");
             if (signedAssertion.length == 0 || signedAssertion.length > 64 * 1024) {
@@ -313,9 +381,25 @@ public final class AccessRequestEngine {
         }
     }
 
+    public record AccessRequestRecord(
+            String requestHandleHash,
+            String sessionBinding,
+            Instant createdAt,
+            Instant expiresAt,
+            Optional<AccessGrant> approvedGrant) {
+        public AccessRequestRecord {
+            requireText(requestHandleHash, "requestHandleHash");
+            requireText(sessionBinding, "sessionBinding");
+            Objects.requireNonNull(createdAt, "createdAt");
+            Objects.requireNonNull(expiresAt, "expiresAt");
+            approvedGrant = Objects.requireNonNull(approvedGrant, "approvedGrant");
+        }
+    }
+
     public record ChallengeRecord(
             UUID challengeId,
             String tokenHash,
+            String requestHandleHash,
             String identityId,
             String sessionBinding,
             String deviceCredentialId,
@@ -327,6 +411,7 @@ public final class AccessRequestEngine {
         public ChallengeRecord {
             Objects.requireNonNull(challengeId, "challengeId");
             requireText(tokenHash, "tokenHash");
+            requireText(requestHandleHash, "requestHandleHash");
             requireText(identityId, "identityId");
             requireText(sessionBinding, "sessionBinding");
             requireText(deviceCredentialId, "deviceCredentialId");
@@ -377,6 +462,12 @@ public final class AccessRequestEngine {
         void saveGrant(AccessGrantRecord record);
         Optional<AccessGrantRecord> findGrantByTokenHash(String tokenHash);
         void revokeGrant(String tokenHash);
+    }
+
+    public interface RequestRepository {
+        void saveRequest(AccessRequestRecord record);
+        Optional<AccessRequestRecord> findRequestByHandleHash(String handleHash);
+        boolean markApproved(String handleHash, AccessGrant grant, Instant now);
     }
 
     /** Must enqueue to a trusted, pre-enrolled device channel; never create a login URL. */
