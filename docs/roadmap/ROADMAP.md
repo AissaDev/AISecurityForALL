@@ -1,45 +1,30 @@
 # Roadmap
 
-## Milestone 0 — Foundation
-- [x] Project principles and illustrated README
-- [x] Architecture and initial threat model
-- [x] License, security policy and CI
-- [x] AES-GCM educational primitive and tests
+## V1.0 — Démonstrateur de référence (objectif courant)
 
-## Milestone 1 — Access-request prototype
-- [x] Pre-enrolled synthetic identity registry port
-- [x] Generic/non-enumerating public access-request receipt
-- [x] Single-use, expiring, context-bound challenge
-- [x] Atomic challenge consumption and replay rejection
-- [x] Short-lived grant bound to session, device, audience, resource and action
-- [x] Resource-level authorization helper
-- [ ] Production WebAuthn verifier and enrollment ceremony
-- [ ] Secure push notification adapter
-- [ ] Persistent distributed challenge/grant storage
-- [ ] Rate limiting, abuse controls and protected audit integration
-- [ ] API/controller integration and end-to-end security tests
+- [x] Architecture, threat model, licence Apache-2.0 et ADR fondateurs
+- [x] Moteur de demande d'accès avec identité pré-enregistrée et réponse anti-énumération
+- [x] Challenge imprévisible, usage unique, TTL, révocation et grant limité
+- [x] Approbation WebAuthn/passkey sur appareil de confiance simulé
+- [x] Grant restitué uniquement au navigateur d'origine via cookie HttpOnly
+- [x] Contrôle indépendant de la ressource et de l'action dans l'API
+- [x] Donnée bancaire synthétique chiffrée AES-GCM
+- [x] Journal d'accès en chaîne SHA-256
+- [x] Rate limiting de démonstration et en-têtes HTTP de base
+- [x] Tests unitaires et CI Java 21 / Maven
+- [ ] Vérification finale du pipeline sur le dernier commit et revue manuelle du parcours navigateur
+- [ ] Tag et publication de la V1.0 de démonstration après validation technique
 
-## Milestone 2 — Isolated data services
-- Synthetic bank data service
-- Per-resource authorization and tenant-isolation tests
-- Data encryption adapter and KMS/HSM abstraction
-- Audit event contract
+## V2 — Durcissement et déploiement
 
-## Milestone 3 — Data defense
-- Field/record encryption and envelope metadata
-- Signed export manifests
-- Synthetic honeytokens and alert pipeline
-- Export limits, egress monitoring and masked vendor data
+- Stockage durable et distribué des identités, challenges, grants et credentials
+- Intégration KMS/HSM, rotation, révocation et séparation des rôles
+- Application mobile et push de confiance de bout en bout
+- Audit append-only externe, alerting et réponse à incident
+- Isolation réseau déployable (public, métier, sécurité, données, SecOps)
+- Rate limiting distribué, détection de risque et protections anti-automatisation
+- Honeytokens, manifestes d'export signés et détection d'exfiltration
+- Sécurité des agents IA : identités de workloads, outils autorisés et approbations transactionnelles
+- Tests d'intrusion, revue cryptographique et évaluation indépendante de la conformité applicable
 
-## Milestone 4 — AI boundary
-- Separate workload identities and allow-listed tools
-- Per-tool/resource authorization; no inherited user permissions
-- Approval for high-impact actions
-- Prompt-injection and tool-abuse tests
-
-## Milestone 5 — Assurance
-- Segmented reference deployment
-- SBOM, dependency and secret scanning
-- External threat-model review, penetration tests and incident exercises
-
-No milestone implies production readiness or regulatory compliance without independent assessment.
+La V1.0 est un démonstrateur pédagogique local et non une solution bancaire prête pour la production. Aucune certification ni conformité RGPD n'est revendiquée.
