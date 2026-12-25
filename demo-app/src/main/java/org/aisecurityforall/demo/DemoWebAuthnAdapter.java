@@ -84,7 +84,12 @@ public final class DemoWebAuthnAdapter implements
 
         String requestId = UUID.randomUUID().toString();
         registrations.put(requestId, new PendingRegistration(identity.identityId(), options));
-        return new RegistrationStart(requestId, options.toCredentialsCreateJson());
+        try {
+            return new RegistrationStart(requestId, options.toCredentialsCreateJson());
+        } catch (Exception serializationFailure) {
+            registrations.remove(requestId);
+            throw new IllegalStateException("Could not serialize WebAuthn registration options", serializationFailure);
+        }
     }
 
     public EnrollmentResult finishEnrollment(String requestId, String credentialJson) {
@@ -119,8 +124,12 @@ public final class DemoWebAuthnAdapter implements
                         .username(notification.identityId())
                         .userVerification(UserVerificationRequirement.REQUIRED)
                         .build());
-        approvals.put(notification.challengeId(),
-                new PendingApproval(notification, request, request.toCredentialsGetJson()));
+        try {
+            approvals.put(notification.challengeId(),
+                    new PendingApproval(notification, request, request.toCredentialsGetJson()));
+        } catch (Exception serializationFailure) {
+            throw new IllegalStateException("Could not serialize WebAuthn assertion options", serializationFailure);
+        }
     }
 
     @Override
