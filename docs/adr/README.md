@@ -14,3 +14,5 @@
 | ADR-010 | Export provenance, watermarking and honeytokens | Accepted |
 | ADR-011 | Controlled decryption and access auditing | Accepted |
 | ADR-012 | Exfiltration detection and incident evidence | Accepted |
+| ADR-013 | Pre-enrolled identity and access-request engine | Accepted |
+| ADR-014 | Resource-level grant enforcement | Accepted |

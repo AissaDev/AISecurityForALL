@@ -3,7 +3,10 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.aisecurityforall</groupId><artifactId>aisecurityforall</artifactId><version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging><name>AISecurityForALL</name>
-  <modules><module>modules/crypto-envelope</module></modules>
+  <modules>
+    <module>modules/crypto-envelope</module>
+    <module>modules/access-request</module>
+  </modules>
   <properties>
     <maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.11.4</junit.version><maven.compiler.version>3.13.0</maven.compiler.version><maven.surefire.version>3.5.2</maven.surefire.version>

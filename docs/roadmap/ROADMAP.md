@@ -1,24 +1,28 @@
 # Roadmap
 
 ## Milestone 0 — Foundation
-- [x] Project principles and README
+- [x] Project principles and illustrated README
 - [x] Architecture and initial threat model
 - [x] License, security policy and CI
 - [x] AES-GCM educational primitive and tests
 
 ## Milestone 1 — Access-request prototype
-- Pre-enrolled synthetic identity registry
-- Anonymous, non-enumerating access request
-- Single-use context-bound challenge
-- WebAuthn integration
-- Policy decision/enforcement interfaces
-- Session issuance, expiry and revocation
-- Negative tests: unknown identity, replay, expiry, wrong audience/device
+- [x] Pre-enrolled synthetic identity registry port
+- [x] Generic/non-enumerating public access-request receipt
+- [x] Single-use, expiring, context-bound challenge
+- [x] Atomic challenge consumption and replay rejection
+- [x] Short-lived grant bound to session, device, audience, resource and action
+- [x] Resource-level authorization helper
+- [ ] Production WebAuthn verifier and enrollment ceremony
+- [ ] Secure push notification adapter
+- [ ] Persistent distributed challenge/grant storage
+- [ ] Rate limiting, abuse controls and protected audit integration
+- [ ] API/controller integration and end-to-end security tests
 
 ## Milestone 2 — Isolated data services
 - Synthetic bank data service
-- Per-resource authorization and tenant tests
-- Data encryption adapter and KMS abstraction
+- Per-resource authorization and tenant-isolation tests
+- Data encryption adapter and KMS/HSM abstraction
 - Audit event contract
 
 ## Milestone 3 — Data defense
