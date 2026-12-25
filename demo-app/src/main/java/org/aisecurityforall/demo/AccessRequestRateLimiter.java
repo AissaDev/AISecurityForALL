@@ -1,5 +1,6 @@
 package org.aisecurityforall.demo;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.nio.ByteBuffer;
@@ -31,6 +32,7 @@ public final class AccessRequestRateLimiter {
     private final Duration window;
     private final ConcurrentMap<String, WindowState> states = new ConcurrentHashMap<>();
 
+    @Autowired
     public AccessRequestRateLimiter(Clock clock) {
         this(clock, randomSalt(), DEFAULT_MAX_REQUESTS, DEFAULT_WINDOW);
     }
