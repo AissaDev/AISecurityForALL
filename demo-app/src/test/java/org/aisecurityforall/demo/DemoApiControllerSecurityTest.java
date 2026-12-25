@@ -49,7 +49,7 @@ class DemoApiControllerSecurityTest {
                 clock, new SecureRandom(), Duration.ofSeconds(60), Duration.ofMinutes(2));
         DemoApiController controller = new DemoApiController(
                 engine, banking, identities, webAuthn, audit,
-                new AccessRequestRateLimiter(clock), "test-local-bootstrap-token");
+                new AccessRequestRateLimiter(clock), clock, "test-local-bootstrap-token");
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .addFilters(new SecurityHeadersFilter())
                 .build();
