@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+<title id="title">AISecurityForALL — Data-centric cybersecurity</title>
+<desc id="desc">A glowing shield protects a central data vault connected to isolated public, business, security and data zones.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061426"/><stop offset=".55" stop-color="#0b2340"/><stop offset="1" stop-color="#101b38"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#36e2f5"/><stop offset="1" stop-color="#2472ff"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffb347"/><stop offset="1" stop-color="#ff762e"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#1b4264" stroke-width="1" opacity=".34"/></pattern>
+</defs>
+<rect width="1200" height="460" rx="28" fill="url(#bg)"/><rect width="1200" height="460" rx="28" fill="url(#grid)"/>
+<circle cx="910" cy="210" r="205" fill="#0878bb" opacity=".08"/><circle cx="910" cy="210" r="155" fill="none" stroke="#24c9ec" stroke-width="1.5" opacity=".25"/><circle cx="910" cy="210" r="185" fill="none" stroke="#24c9ec" stroke-width="1" stroke-dasharray="4 12" opacity=".35"/>
+<g transform="translate(78 82)">
+ <path d="M88 0 166 32v77c0 65-42 105-78 126-36-21-78-61-78-126V32Z" fill="#0c3150" stroke="url(#cyan)" stroke-width="5" filter="url(#glow)"/>
+ <path d="M88 36 137 56v53c0 42-24 70-49 87-25-17-49-45-49-87V56Z" fill="#08213a" stroke="#5bdff6" stroke-width="2"/>
+ <rect x="69" y="94" width="38" height="31" rx="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M77 94V83a11 11 0 0 1 22 0v11" fill="none" stroke="#fff" stroke-width="4"/><circle cx="88" cy="108" r="4" fill="#ffb347"/>
+</g>
+<g fill="#f3f8ff" font-family="Inter,Segoe UI,Arial,sans-serif">
+ <text x="285" y="118" font-size="54" font-weight="800" letter-spacing="-1">AISecurity<tspan fill="#ff9f43">ForALL</tspan></text>
+ <text x="288" y="158" font-size="21" fill="#8bdff3" letter-spacing="2">OPEN SOURCE • DATA-CENTRIC CYBERSECURITY</text>
+ <path d="M288 180H780" stroke="url(#cyan)" stroke-width="3"/>
+ <text x="288" y="228" font-size="25" font-weight="700">Même volée, une donnée doit rester protégée.</text>
+ <text x="288" y="267" font-size="25" font-weight="700">Même consultée, elle doit laisser une trace.</text>
+ <text x="288" y="306" font-size="25" font-weight="700">Même autorisée, son utilisation doit rester limitée.</text>
+ <text x="288" y="363" font-size="17" fill="#a8c4dd">Protect the data. Isolate the access. Detect the misuse.</text>
+</g>
+<g transform="translate(830 90)" filter="url(#glow)">
+ <path d="M118 0 222 42v92c0 88-56 140-104 168-48-28-104-80-104-168V42Z" fill="#082a48" stroke="url(#cyan)" stroke-width="5"/>
+ <path d="M118 46 184 72v61c0 54-33 91-66 111-33-20-66-57-66-111V72Z" fill="#0b3656" stroke="#7eeaff" stroke-width="2"/>
+ <rect x="91" y="112" width="54" height="44" rx="8" fill="none" stroke="#dffbff" stroke-width="5"/><path d="M102 112V97a16 16 0 0 1 32 0v15" fill="none" stroke="#dffbff" stroke-width="5"/><circle cx="118" cy="133" r="5" fill="#ffb347"/>
+</g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+ <g transform="translate(810 390)"><rect width="112" height="38" rx="19" fill="#0d3650" stroke="#23c8e8"/><text x="56" y="24" fill="#baf6ff">DATA FIRST</text></g>
+ <g transform="translate(932 390)"><rect width="112" height="38" rx="19" fill="#0d3650" stroke="#ff9f43"/><text x="56" y="24" fill="#ffe1bf">ZERO TRUST</text></g>
+ <g transform="translate(1054 390)"><rect width="112" height="38" rx="19" fill="#0d3650" stroke="#48d6a5"/><text x="56" y="24" fill="#c7ffe9">OPEN SOURCE</text></g>
+</g>
+</svg>
