@@ -92,9 +92,36 @@ La première application de référence sera une banque entièrement fictive. El
 
 ## Démonstrateur local WebAuthn
 
-Une première application web bancaire fictive est disponible dans le module `demo-app`. Elle propose une demande d'accès sans page Login publique, l'approbation par une passkey WebAuthn sur une page séparée d'appareil de confiance, puis une lecture de solde synthétique protégée par un grant lié à la session, au terminal, à la ressource et à l'action.
+Le module `demo-app` contient une application bancaire fictive utilisable en local. Elle illustre un accès privé sans page Login publique :
 
-Le guide de démarrage est disponible dans [docs/demo/LOCAL-QUICKSTART.md](docs/demo/LOCAL-QUICKSTART.md). Le simulateur de notification est réservé au localhost ; il devra être remplacé par une application mobile et un canal push protégé avant tout déploiement réel.
+- une identité de test pré-enregistrée et un enrôlement passkey séparé ;
+- une demande d'accès avec réponse générique pour éviter l'énumération des identités ;
+- une approbation WebAuthn/passkey sur un appareil de confiance simulé ;
+- un cookie de liaison navigateur `HttpOnly` et `SameSite=Strict`, créé par le serveur ;
+- un grant de courte durée remis au navigateur d'origine dans un second cookie `HttpOnly`, limité à `/api/banking` ;
+- une autorisation renouvelée par ressource et action avant chaque lecture ;
+- un solde fictif chiffré avec AES-GCM et un journal d'accès chaîné par SHA-256 ;
+- une limitation des demandes et des en-têtes HTTP de protection.
+
+Le jeton de grant n'est jamais renvoyé dans le JSON ni exposé à JavaScript. Le simulateur d'appareil de confiance est une page locale de démonstration, pas une application mobile ni un vrai service push.
+
+### Lancer sur Windows
+
+Depuis la racine du dépôt, exécuter :
+
+```powershell
+.\scripts\run-demo.ps1
+```
+
+### Lancer sur Linux / macOS
+
+```bash
+bash scripts/run-demo.sh
+```
+
+Chaque script génère un jeton de bootstrap temporaire et l'affiche dans le terminal. Ouvrir ensuite [http://localhost:8080](http://localhost:8080), enrôler une passkey sur l'identité fictive, puis suivre les étapes du [guide local](docs/demo/LOCAL-QUICKSTART.md).
+
+Le serveur écoute uniquement sur `127.0.0.1`. Les identités, passkeys, challenges, grants, clé de chiffrement, notifications et journaux sont stockés en mémoire pour cette démonstration. Ne pas utiliser de données réelles.
 
 ## Build
 
@@ -108,7 +135,9 @@ Le workflow GitHub Actions exécute actuellement le build Maven et les tests aut
 
 ## État du projet
 
-**Prototype initial — non destiné à la production.** Le dépôt contient les fondations documentaires, le modèle de menace, les ADR et un premier module pédagogique de chiffrement AES-GCM avec tests. Le broker d'accès complet, l'intégration WebAuthn, le KMS/HSM, les services bancaires fictifs et le déploiement segmenté restent à développer.
+**V1.0 — démonstrateur local en cours de validation, non destiné à la production.** Le moteur de demande d'accès, le parcours WebAuthn, le contrôle du grant, le chiffrement des données fictives, l'audit en chaîne et les tests automatisés sont implémentés. La validation manuelle du parcours avec un vrai navigateur/passkey reste un critère avant de taguer la V1.0.
+
+Les intégrations KMS/HSM, la persistance distribuée, l'application mobile de confiance, le push réel, l'audit externe immuable, l'isolation réseau de production et l'évaluation indépendante restent des travaux ultérieurs. Voir [les écarts de mise en production](docs/security/PRODUCTION-READINESS-GAPS.md). Aucune conformité RGPD ou certification n'est revendiquée.
 
 Voir :
 - [Architecture de référence](docs/architecture/REFERENCE-ARCHITECTURE.md)
@@ -134,10 +163,3 @@ Apache License 2.0 — voir [LICENSE](LICENSE).
   <strong>Ensemble, renforçons la cybersécurité.</strong><br>
   <em>Protect the data. Isolate the access. Detect the misuse.</em>
 </p>
-## Vision de l'écosystème
-
-<p align="center">
-  <img src="docs/assets/aisecurityforall-ecosystem.svg" alt="Vision de l'écosystème AISecurityForALL : identité, isolation, protection des données, supervision et réponse" width="100%">
-</p>
-
-<p align="center"><em>Illustration complémentaire de la vision du projet ; le périmètre réellement implémenté et les limites restent décrits dans les sections précédentes.</em></p>

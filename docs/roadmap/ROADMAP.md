@@ -6,14 +6,16 @@
 - [x] Moteur de demande d'accès avec identité pré-enregistrée et réponse anti-énumération
 - [x] Challenge imprévisible, usage unique, TTL, révocation et grant limité
 - [x] Approbation WebAuthn/passkey sur appareil de confiance simulé
-- [x] Grant restitué uniquement au navigateur d'origine via cookie HttpOnly
+- [x] Liaison navigateur créée côté serveur dans un cookie HttpOnly
+- [x] Grant restitué uniquement au navigateur d'origine dans un cookie HttpOnly limité à l'API
 - [x] Contrôle indépendant de la ressource et de l'action dans l'API
 - [x] Donnée bancaire synthétique chiffrée AES-GCM
 - [x] Journal d'accès en chaîne SHA-256
 - [x] Rate limiting de démonstration et en-têtes HTTP de base
-- [x] Tests unitaires et CI Java 21 / Maven
-- [ ] Vérification finale du pipeline sur le dernier commit et revue manuelle du parcours navigateur
-- [ ] Tag et publication de la V1.0 de démonstration après validation technique
+- [x] Tests unitaires et tests HTTP de sécurité
+- [x] CI Java 21 / Maven Verify
+- [ ] Démarrer localement et valider manuellement l'enrôlement + approbation passkey dans un navigateur
+- [ ] Tag et publication de la V1.0 de démonstration après validation manuelle
 
 ## V2 — Durcissement et déploiement
 
