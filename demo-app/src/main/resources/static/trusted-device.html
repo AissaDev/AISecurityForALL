@@ -1,26 +1,11 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AISecurityForALL — Appareil de confiance</title>
-<style>
-:root{color-scheme:dark;--bg:#07182a;--line:#24516d;--cyan:#69e4f2;--muted:#a9c5d8;--white:#f4f9fc}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#061321,#0b2036);color:var(--white);font:16px/1.5 system-ui,Segoe UI,sans-serif}
-main{max-width:800px;margin:0 auto;padding:32px 22px}.brand{color:var(--cyan);letter-spacing:2px;font-weight:800;font-size:12px}h1{font-size:36px;margin:10px 0}p,.muted{color:var(--muted)}
-.card{background:#102b43;border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}input{width:100%;padding:12px;border-radius:10px;border:1px solid #37617a;background:#081b2d;color:white;font:inherit}
-button{border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(90deg,#24a9bc,#287bd0);color:white;font-weight:750;cursor:pointer}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.request{border:1px solid #37617a;border-radius:13px;padding:16px;margin-top:12px;background:#0b2238}.warn{color:#ffd2a5;font-size:13px}
-</style></head><body><main>
+<link rel="stylesheet" href="/css/trusted-device.css"></head><body><main>
 <div class="brand">AISecurityForALL • DEVICE TRUST SIMULATOR</div><h1>Appareil de confiance</h1>
 <p>Cette page simule localement la notification reçue par une application bancaire déjà enrôlée. Elle ne contient pas de formulaire de connexion et n'est pas un vrai service push de production.</p>
 <section class="card"><label for="bootstrapToken">Jeton de bootstrap local</label><input id="bootstrapToken" type="password" autocomplete="off" placeholder="AISF_DEMO_BOOTSTRAP_TOKEN">
-<div class="row" style="margin-top:14px"><button id="refresh">Afficher les demandes en attente</button><span class="muted" id="status">Aucune demande chargée.</span></div></section>
+<div class="row refresh-row"><button id="refresh">Afficher les demandes en attente</button><span class="muted" id="status">Aucune demande chargée.</span></div></section>
 <section id="requests"></section>
 <p class="warn">Ne validez qu'une demande dont le site, la ressource et l'action correspondent à votre intention. En production, la notification sera délivrée à une application mobile protégée, pas à ce simulateur local.</p>
 </main>
-<script>
-const $=id=>document.getElementById(id);
-const toBytes=value=>{const s=value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4);const raw=atob(s);const b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);return b.buffer;};
-const fromBytes=value=>{const bytes=new Uint8Array(value);let raw="";for(const v of bytes)raw+=String.fromCharCode(v);return btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");};
-async function api(path,options={}){const response=await fetch(path,{...options,headers:{"Content-Type":"application/json","X-Demo-Bootstrap-Token":$("bootstrapToken").value.trim(),...(options.headers||{})}});if(!response.ok)throw new Error("Requête refusée ("+response.status+").");return response.status===204?null:response.json();}
-async function approve(item,button){button.disabled=true;try{const options=JSON.parse(item.publicKeyOptionsJson);options.challenge=toBytes(options.challenge);if(options.allowCredentials)options.allowCredentials=options.allowCredentials.map(c=>({...c,id:toBytes(c.id)}));const credential=await navigator.credentials.get({publicKey:options});const assertion={id:credential.id,rawId:fromBytes(credential.rawId),type:credential.type,response:{authenticatorData:fromBytes(credential.response.authenticatorData),clientDataJSON:fromBytes(credential.response.clientDataJSON),signature:fromBytes(credential.response.signature),userHandle:credential.response.userHandle?fromBytes(credential.response.userHandle):null},clientExtensionResults:credential.getClientExtensionResults(),authenticatorAttachment:credential.authenticatorAttachment};const result=await api("/api/demo-device/approve",{method:"POST",body:JSON.stringify({challengeId:item.challengeId,challengeToken:item.challengeToken,deviceCredentialId:item.deviceCredentialId,assertionJson:JSON.stringify(assertion)})});$("status").textContent=result.approved?"Demande approuvée avec la passkey. Retournez au navigateur d'origine.":"Validation refusée.";await loadRequests();}catch(e){$("status").textContent=e.message;button.disabled=false;}}
-async function loadRequests(){try{const items=await api("/api/demo-device/requests");$("requests").innerHTML="";if(items.length===0){$("requests").textContent="Aucune demande en attente.";return;}for(const item of items){const card=document.createElement("article");card.className="request";const title=document.createElement("h2");title.textContent="Demande de consultation";const details=document.createElement("p");details.className="muted";details.textContent="Site : localhost:8080 • Ressource : "+item.resource+" • Action : "+item.action+" • Expire : "+new Date(item.expiresAt).toLocaleTimeString();const button=document.createElement("button");button.textContent="Valider avec ma passkey";button.addEventListener("click",()=>approve(item,button));card.append(title,details,button);$("requests").append(card);} $("status").textContent=items.length+" demande(s) en attente.";}catch(e){$("status").textContent=e.message;}}
-$("refresh").addEventListener("click",loadRequests);
-</script></body></html>
+<script src="/js/trusted-device.js" defer></script></body></html>
