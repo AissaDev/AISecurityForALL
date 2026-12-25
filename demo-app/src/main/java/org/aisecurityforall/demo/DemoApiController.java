@@ -13,8 +13,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
@@ -31,6 +31,7 @@ public final class DemoApiController {
     private final DemoWebAuthnAdapter webAuthn;
     private final TamperEvidentAuditTrail auditTrail;
     private final AccessRequestRateLimiter rateLimiter;
+    private final Clock clock;
     private final String bootstrapToken;
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -41,6 +42,7 @@ public final class DemoApiController {
             DemoWebAuthnAdapter webAuthn,
             TamperEvidentAuditTrail auditTrail,
             AccessRequestRateLimiter rateLimiter,
+            Clock clock,
             @Value("${aisf.demo.bootstrap-token:}") String bootstrapToken) {
         this.accessEngine = accessEngine;
         this.bankingService = bankingService;
@@ -48,6 +50,7 @@ public final class DemoApiController {
         this.webAuthn = webAuthn;
         this.auditTrail = auditTrail;
         this.rateLimiter = rateLimiter;
+        this.clock = clock;
         this.bootstrapToken = bootstrapToken;
     }
 
@@ -130,7 +133,7 @@ public final class DemoApiController {
         var result = accessEngine.pollRequest(requestHandle, browserBinding);
         if (result.status() == AccessRequestEngine.RequestStatus.APPROVED && result.grant().isPresent()) {
             var grant = result.grant().get();
-            Duration remaining = Duration.between(Instant.now(), grant.expiresAt());
+            Duration remaining = Duration.between(clock.instant(), grant.expiresAt());
             if (!remaining.isNegative() && !remaining.isZero()) {
                 ResponseCookie grantCookie = ResponseCookie.from(GRANT_COOKIE, grant.opaqueGrantToken())
                         .httpOnly(true)
