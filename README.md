@@ -25,6 +25,12 @@ Les cyberattaques ne visent pas seulement des pages de connexion : elles cherche
 
 Nous voulons construire une architecture réutilisable, auditable et progressive — pas promettre une sécurité absolue ni une conformité RGPD automatique. Toute mise en production devra être évaluée, auditée et adaptée aux obligations applicables.
 
+<p align="center">
+  <img src="docs/assets/aisecurityforall-ecosystem.svg" alt="AISecurityForALL : un écosystème de défense centré sur les données, les accès et la détection" width="100%">
+</p>
+
+Notre objectif est d'aider les organisations à mieux protéger leurs systèmes et les données personnelles dont elles ont la responsabilité, en particulier dans les environnements soumis au RGPD. Le projet fournit des composants et des pratiques de sécurité ; il ne remplace ni une analyse juridique ni une démarche de conformité propre à chaque organisme.
+
 ## Les principes que nous défendons
 
 - **Pas de page Login publique classique :** le site public initie une demande d'accès privé ; il ne donne pas accès à l'espace sensible.
@@ -83,6 +89,12 @@ La première application de référence sera une banque entièrement fictive. El
 7. La protection des interfaces chatbot et agents IA.
 
 **Aucun compte bancaire réel, aucune donnée client réelle et aucune connexion à une banque réelle ne seront utilisés dans ce démonstrateur.**
+
+## Démonstrateur local WebAuthn
+
+Une première application web bancaire fictive est disponible dans le module `demo-app`. Elle propose une demande d'accès sans page Login publique, l'approbation par une passkey WebAuthn sur une page séparée d'appareil de confiance, puis une lecture de solde synthétique protégée par un grant lié à la session, au terminal, à la ressource et à l'action.
+
+Le guide de démarrage est disponible dans [docs/demo/LOCAL-QUICKSTART.md](docs/demo/LOCAL-QUICKSTART.md). Le simulateur de notification est réservé au localhost ; il devra être remplacé par une application mobile et un canal push protégé avant tout déploiement réel.
 
 ## Build
 
