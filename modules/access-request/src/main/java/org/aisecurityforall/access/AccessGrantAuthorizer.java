@@ -26,7 +26,7 @@ public final class AccessGrantAuthorizer {
     public boolean isAuthorized(AuthorizationCheck check) {
         Objects.requireNonNull(check, "check");
         Optional<AccessRequestEngine.AccessGrantRecord> found =
-                grants.findByTokenHash(hash(check.opaqueGrantToken()));
+                grants.findGrantByTokenHash(hash(check.opaqueGrantToken()));
         if (found.isEmpty()) {
             return false;
         }
@@ -43,7 +43,7 @@ public final class AccessGrantAuthorizer {
 
     public void revoke(String opaqueGrantToken) {
         Objects.requireNonNull(opaqueGrantToken, "opaqueGrantToken");
-        grants.revoke(hash(opaqueGrantToken));
+        grants.revokeGrant(hash(opaqueGrantToken));
     }
 
     private static String hash(String token) {

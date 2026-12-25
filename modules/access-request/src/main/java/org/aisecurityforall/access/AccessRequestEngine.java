@@ -95,7 +95,7 @@ public final class AccessRequestEngine {
                         issuedAt,
                         issuedAt.plus(challengeTtl));
 
-                challenges.save(record);
+                challenges.saveChallenge(record);
 
                 try {
                     notifications.enqueue(new AccessNotification(
@@ -110,7 +110,7 @@ public final class AccessRequestEngine {
                             record.expiresAt()));
                 } catch (RuntimeException deliveryFailure) {
                     // Fail closed: a request that could not be delivered must not remain approvable.
-                    challenges.revoke(tokenHash);
+                    challenges.revokeChallenge(tokenHash);
                 }
             }
         }
@@ -127,7 +127,7 @@ public final class AccessRequestEngine {
         String tokenHash = sha256Url(command.challengeToken());
         Instant now = clock.instant();
 
-        Optional<ChallengeRecord> candidate = challenges.findByTokenHash(tokenHash);
+        Optional<ChallengeRecord> candidate = challenges.findChallengeByTokenHash(tokenHash);
         if (candidate.isEmpty()) {
             return Optional.empty();
         }
@@ -185,7 +185,7 @@ public final class AccessRequestEngine {
 
         String grantToken = generateToken();
         Instant expiresAt = now.plus(grantTtl);
-        grants.save(new AccessGrantRecord(
+        grants.saveGrant(new AccessGrantRecord(
                 sha256Url(grantToken),
                 identity.identityId(),
                 challenge.sessionBinding(),
@@ -367,10 +367,10 @@ public final class AccessRequestEngine {
     }
 
     public interface ChallengeRepository {
-        void save(ChallengeRecord record);
-        Optional<ChallengeRecord> findByTokenHash(String tokenHash);
+        void saveChallenge(ChallengeRecord record);
+        Optional<ChallengeRecord> findChallengeByTokenHash(String tokenHash);
         boolean consumeIfCurrent(String tokenHash, UUID challengeId, Instant now);
-        void revoke(String tokenHash);
+        void revokeChallenge(String tokenHash);
     }
 
     public interface GrantRepository {

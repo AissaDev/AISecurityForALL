@@ -21,12 +21,12 @@ public final class InMemoryAccessStore implements
             new ConcurrentHashMap<>();
 
     @Override
-    public void save(AccessRequestEngine.ChallengeRecord record) {
+    public void saveChallenge(AccessRequestEngine.ChallengeRecord record) {
         challenges.put(record.tokenHash(), record);
     }
 
     @Override
-    public Optional<AccessRequestEngine.ChallengeRecord> findByTokenHash(String tokenHash) {
+    public Optional<AccessRequestEngine.ChallengeRecord> findChallengeByTokenHash(String tokenHash) {
         return Optional.ofNullable(challenges.get(tokenHash));
     }
 
@@ -47,22 +47,22 @@ public final class InMemoryAccessStore implements
     }
 
     @Override
-    public void revoke(String tokenHash) {
+    public void revokeChallenge(String tokenHash) {
         challenges.remove(tokenHash);
     }
 
     @Override
-    public void save(AccessRequestEngine.AccessGrantRecord record) {
+    public void saveGrant(AccessRequestEngine.AccessGrantRecord record) {
         grants.put(record.tokenHash(), record);
     }
 
     @Override
-    public Optional<AccessRequestEngine.AccessGrantRecord> findByTokenHash(String tokenHash) {
+    public Optional<AccessRequestEngine.AccessGrantRecord> findGrantByTokenHash(String tokenHash) {
         return Optional.ofNullable(grants.get(tokenHash));
     }
 
     @Override
-    public void revoke(String tokenHash) {
+    public void revokeGrant(String tokenHash) {
         grants.remove(tokenHash);
     }
 }
