@@ -143,8 +143,28 @@ class DemoApiControllerSecurityTest {
                 .andReturn();
         assertTrue(balance.getResponse().getContentAsString().contains("1250.75"));
 
-        mockMvc.perform(get("/api/banking/accounts/DEMO-0001/balance")
+        MvcResult wrongSessionRevoke = mockMvc.perform(post("/api/banking/grant/revoke")
                         .cookie(new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", "different-browser"),
+                                new jakarta.servlet.http.Cookie("AISF_DEMO_GRANT", grantToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertTrue(wrongSessionRevoke.getResponse().getContentAsString().contains("false"));
+
+        mockMvc.perform(get("/api/banking/accounts/DEMO-0001/balance")
+                        .cookie(new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", BINDING),
+                                new jakarta.servlet.http.Cookie("AISF_DEMO_GRANT", grantToken)))
+                .andExpect(status().isOk());
+
+        MvcResult revoke = mockMvc.perform(post("/api/banking/grant/revoke")
+                        .cookie(new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", BINDING),
+                                new jakarta.servlet.http.Cookie("AISF_DEMO_GRANT", grantToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertTrue(revoke.getResponse().getContentAsString().contains("true"));
+        assertTrue(revoke.getResponse().getHeader("Set-Cookie").contains("Max-Age=0"));
+
+        mockMvc.perform(get("/api/banking/accounts/DEMO-0001/balance")
+                        .cookie(new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", BINDING),
                                 new jakarta.servlet.http.Cookie("AISF_DEMO_GRANT", grantToken)))
                 .andExpect(status().isForbidden());
     }

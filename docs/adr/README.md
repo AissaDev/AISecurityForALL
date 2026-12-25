@@ -23,3 +23,4 @@
 | ADR-019 | HttpOnly grant cookie delivery | Accepted |
 | ADR-020 | Access request rate limiting and HTTP cache controls | Accepted |
 | ADR-021 | Explicit localhost-only production boundary | Accepted |
+| ADR-022 | Explicit browser grant revocation | Accepted |

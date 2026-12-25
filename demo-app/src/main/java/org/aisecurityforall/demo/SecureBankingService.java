@@ -29,6 +29,22 @@ public final class SecureBankingService {
         return decryptAndAudit(accountId, resource);
     }
 
+    /** Revokes a live browser grant after checking the same browser and data scope. */
+    public boolean revokeGrant(String accountId, String opaqueGrantToken, String sessionBinding) {
+        String resource = "account:" + accountId;
+        if (!"DEMO-0001".equals(accountId)
+                || !authorizer.isAuthorizedForResource(
+                        opaqueGrantToken, sessionBinding, "banking-api", resource, "balance:read")) {
+            auditTrail.append("ACCESS_GRANT_REVOKE", "untrusted-caller", resource,
+                    "grant:revoke", "DENIED");
+            return false;
+        }
+        authorizer.revoke(opaqueGrantToken);
+        auditTrail.append("ACCESS_GRANT_REVOKE", "demo-customer-001", resource,
+                "grant:revoke", "ALLOWED");
+        return true;
+    }
+
     /** Compatibility helper used by service-level tests and internal callers. */
     public EncryptedAccountStore.BalanceData readBalance(
             String accountId, AccessGrantAuthorizer.AuthorizationCheck authorization) {

@@ -180,6 +180,24 @@ public final class DemoApiController {
         }
     }
 
+    @PostMapping("/banking/grant/revoke")
+    public RevokeResponse revokeGrant(
+            @CookieValue(value = GRANT_COOKIE, required = false) String grantToken,
+            @CookieValue(value = BINDING_COOKIE, required = false) String browserBinding,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        boolean revoked = bankingService.revokeGrant("DEMO-0001", grantToken, browserBinding);
+        ResponseCookie clearGrantCookie = ResponseCookie.from(GRANT_COOKIE, "")
+                .httpOnly(true)
+                .secure(request.isSecure())
+                .sameSite("Strict")
+                .path("/api/banking")
+                .maxAge(Duration.ZERO)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, clearGrantCookie.toString());
+        return new RevokeResponse(revoked);
+    }
+
     @GetMapping("/demo/audit")
     public AuditResponse auditSnapshot(
             @RequestHeader(value = "X-Demo-Bootstrap-Token", required = false) String token) {
@@ -204,5 +222,6 @@ public final class DemoApiController {
     public record DeviceApprovalRequest(UUID challengeId, String challengeToken, String deviceCredentialId,
                                         String assertionJson) { }
     public record ApprovalResponse(boolean approved) { }
+    public record RevokeResponse(boolean revoked) { }
     public record AuditResponse(boolean integrityValid, List<TamperEvidentAuditTrail.AuditEvent> events) { }
 }

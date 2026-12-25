@@ -33,7 +33,7 @@ Open http://localhost:8080. The service binds to 127.0.0.1 only. WebAuthn is sup
 5. Open "Appareil de confiance" in a second tab of the same local browser. Enter the bootstrap token and load pending requests. This page simulates local push delivery; it is not a real second-device service.
 6. Verify the origin/resource/action and approve the request using the enrolled passkey.
 7. The server delivers the short-lived grant in a second HttpOnly, SameSite=Strict cookie scoped only to /api/banking. The poll response contains only the approval status and never returns the grant token.
-8. The original browser can now read the synthetic balance. The API validates the grant against the HttpOnly browser binding, exact resource, action and expiry.
+8. The original browser can now read the synthetic balance. The API validates the grant against the HttpOnly browser binding, exact resource, action and expiry. Use "Révoquer mon accès" to invalidate the grant immediately; otherwise it expires automatically after two minutes.
 
 ## What this demonstrates
 
