@@ -17,22 +17,43 @@ public final class SecureBankingService {
         this.auditTrail = auditTrail;
     }
 
+    /** Browser API path: grant and browser binding remain in HttpOnly cookies. */
+    public EncryptedAccountStore.BalanceData readBalance(
+            String accountId, String opaqueGrantToken, String sessionBinding) {
+        String resource = "account:" + accountId;
+        if (!"DEMO-0001".equals(accountId)
+                || !authorizer.isAuthorizedForResource(
+                        opaqueGrantToken, sessionBinding, "banking-api", resource, "balance:read")) {
+            deny(resource);
+        }
+        return decryptAndAudit(accountId, resource);
+    }
+
+    /** Compatibility helper used by service-level tests and internal callers. */
     public EncryptedAccountStore.BalanceData readBalance(
             String accountId, AccessGrantAuthorizer.AuthorizationCheck authorization) {
         String resource = "account:" + accountId;
-        if (authorization == null
+        if (!"DEMO-0001".equals(accountId)
+                || authorization == null
                 || !resource.equals(authorization.resource())
                 || !"balance:read".equals(authorization.action())
                 || !authorizer.isAuthorized(authorization)) {
-            auditTrail.append("BANK_DATA_READ", "untrusted-caller", resource,
-                    "balance:read", "DENIED");
-            throw new AccessDeniedException();
+            deny(resource);
         }
+        return decryptAndAudit(accountId, resource);
+    }
 
+    private EncryptedAccountStore.BalanceData decryptAndAudit(String accountId, String resource) {
         EncryptedAccountStore.BalanceData data = accountStore.decryptBalance(accountId);
         auditTrail.append("BANK_DATA_READ", "demo-customer-001", resource,
                 "balance:read", "ALLOWED");
         return data;
+    }
+
+    private void deny(String resource) {
+        auditTrail.append("BANK_DATA_READ", "untrusted-caller", resource,
+                "balance:read", "DENIED");
+        throw new AccessDeniedException();
     }
 
     public static final class AccessDeniedException extends RuntimeException {

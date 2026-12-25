@@ -1,22 +1,30 @@
 package org.aisecurityforall.demo;
 
-import org.aisecurityforall.access.AccessRequestEngine;
-import org.aisecurityforall.access.AccessGrantAuthorizer;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.aisecurityforall.access.AccessRequestEngine;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api")
 public final class DemoApiController {
+    private static final String BINDING_COOKIE = "AISF_DEMO_BINDING";
+    private static final String GRANT_COOKIE = "AISF_DEMO_GRANT";
+
     private final AccessRequestEngine accessEngine;
     private final SecureBankingService bankingService;
     private final DemoIdentityDirectory identities;
@@ -24,6 +32,7 @@ public final class DemoApiController {
     private final TamperEvidentAuditTrail auditTrail;
     private final AccessRequestRateLimiter rateLimiter;
     private final String bootstrapToken;
+    private final SecureRandom secureRandom = new SecureRandom();
 
     public DemoApiController(
             AccessRequestEngine accessEngine,
@@ -40,6 +49,28 @@ public final class DemoApiController {
         this.auditTrail = auditTrail;
         this.rateLimiter = rateLimiter;
         this.bootstrapToken = bootstrapToken;
+    }
+
+    /** Creates an unprivileged random browser binding. It is not an authentication credential. */
+    @GetMapping("/demo/session")
+    public SessionResponse establishBrowserBinding(
+            @CookieValue(value = BINDING_COOKIE, required = false) String existing,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        if (existing == null || existing.isBlank()) {
+            byte[] random = new byte[32];
+            secureRandom.nextBytes(random);
+            String binding = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+            ResponseCookie cookie = ResponseCookie.from(BINDING_COOKIE, binding)
+                    .httpOnly(true)
+                    .secure(request.isSecure())
+                    .sameSite("Strict")
+                    .path("/")
+                    .maxAge(Duration.ofMinutes(5))
+                    .build();
+            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        }
+        return new SessionResponse(true);
     }
 
     @GetMapping("/demo/config")
@@ -69,28 +100,50 @@ public final class DemoApiController {
 
     @PostMapping("/access-requests")
     public AccessRequestEngine.AccessRequestReceipt requestAccess(
-            @RequestBody AccessRequestPayload request, HttpServletRequest servletRequest) {
+            @CookieValue(value = BINDING_COOKIE, required = false) String browserBinding,
+            @RequestBody AccessRequestPayload request,
+            HttpServletRequest servletRequest) {
         if (!rateLimiter.tryAcquire(servletRequest.getRemoteAddr())) {
             auditTrail.append("ACCESS_REQUEST_THROTTLED", "source-throttled",
                     "access-request", "request:create", "DENIED");
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Request temporarily unavailable");
         }
+        if (browserBinding == null || browserBinding.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Request context unavailable");
+        }
         auditTrail.append("ACCESS_REQUEST_INITIATED", "browser-session", "account:DEMO-0001",
                 "balance:read", "ACCEPTED");
         return accessEngine.requestAccess(new AccessRequestEngine.AccessRequestCommand(
-                request.opaqueIdentityHandle(), request.sessionBinding(), request.deviceCredentialId(),
+                request.opaqueIdentityHandle(), browserBinding, request.deviceCredentialId(),
                 "banking-api", "account:DEMO-0001", "balance:read"));
     }
 
     @GetMapping("/access-requests/{requestHandle}")
-    public AccessRequestEngine.AccessRequestPollResult pollRequest(
-            @PathVariable String requestHandle,
-            @RequestHeader(value = "X-Session-Binding", required = false) String sessionBinding) {
-        if (sessionBinding == null || sessionBinding.isBlank()) {
-            return new AccessRequestEngine.AccessRequestPollResult(
-                    AccessRequestEngine.RequestStatus.PENDING, Optional.empty());
+    public PollResponse pollRequest(
+            @PathVariable("requestHandle") String requestHandle,
+            @CookieValue(value = BINDING_COOKIE, required = false) String browserBinding,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        if (browserBinding == null || browserBinding.isBlank()) {
+            return new PollResponse(AccessRequestEngine.RequestStatus.PENDING);
         }
-        return accessEngine.pollRequest(requestHandle, sessionBinding);
+        var result = accessEngine.pollRequest(requestHandle, browserBinding);
+        if (result.status() == AccessRequestEngine.RequestStatus.APPROVED && result.grant().isPresent()) {
+            var grant = result.grant().get();
+            Duration remaining = Duration.between(Instant.now(), grant.expiresAt());
+            if (!remaining.isNegative() && !remaining.isZero()) {
+                ResponseCookie grantCookie = ResponseCookie.from(GRANT_COOKIE, grant.opaqueGrantToken())
+                        .httpOnly(true)
+                        .secure(request.isSecure())
+                        .sameSite("Strict")
+                        .path("/api/banking")
+                        .maxAge(remaining)
+                        .build();
+                response.addHeader(HttpHeaders.SET_COOKIE, grantCookie.toString());
+            }
+        }
+        // Never serialize the grant token into the JavaScript-visible response.
+        return new PollResponse(result.status());
     }
 
     @GetMapping("/demo-device/requests")
@@ -116,21 +169,12 @@ public final class DemoApiController {
 
     @GetMapping("/banking/accounts/{accountId}/balance")
     public EncryptedAccountStore.BalanceData readBalance(
-            @PathVariable String accountId,
-            @RequestHeader(value = "Authorization", required = false) String authorization,
-            @RequestHeader(value = "X-Session-Binding", required = false) String sessionBinding,
-            @RequestHeader(value = "X-Device-Credential", required = false) String deviceCredentialId) {
+            @PathVariable("accountId") String accountId,
+            @CookieValue(value = GRANT_COOKIE, required = false) String grantToken,
+            @CookieValue(value = BINDING_COOKIE, required = false) String browserBinding) {
         if (!"DEMO-0001".equals(accountId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        AccessGrantAuthorizer.AuthorizationCheck check = null;
-        if (authorization != null && authorization.startsWith("Bearer ")
-                && sessionBinding != null && deviceCredentialId != null) {
-            check = new AccessGrantAuthorizer.AuthorizationCheck(
-                    authorization.substring("Bearer ".length()).trim(),
-                    sessionBinding, deviceCredentialId,
-                    "banking-api", "account:DEMO-0001", "balance:read");
-        }
         try {
-            return bankingService.readBalance(accountId, check);
+            return bankingService.readBalance(accountId, grantToken, browserBinding);
         } catch (SecureBankingService.AccessDeniedException denied) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
         }
@@ -151,10 +195,12 @@ public final class DemoApiController {
         }
     }
 
+    public record SessionResponse(boolean ready) { }
     public record DemoConfigResponse(String identityHandle, boolean passkeyReady, boolean bootstrapEnabled) { }
     public record EnrollmentStartRequest(String opaqueIdentityHandle) { }
     public record EnrollmentFinishRequest(String requestId, String credentialJson) { }
-    public record AccessRequestPayload(String opaqueIdentityHandle, String sessionBinding, String deviceCredentialId) { }
+    public record AccessRequestPayload(String opaqueIdentityHandle, String deviceCredentialId) { }
+    public record PollResponse(AccessRequestEngine.RequestStatus status) { }
     public record DeviceApprovalRequest(UUID challengeId, String challengeToken, String deviceCredentialId,
                                         String assertionJson) { }
     public record ApprovalResponse(boolean approved) { }
