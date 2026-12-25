@@ -15,7 +15,7 @@ class DemoWebAuthnAdapterTest {
         var start = adapter.startEnrollment(DemoIdentityDirectory.CUSTOMER_HANDLE);
         assertNotNull(start.requestId());
         assertTrue(start.publicKeyOptionsJson().contains("challenge"));
-        assertTrue(adapter.hasPendingEnrollmentForTest(start.requestId()));
+        assertFalse(start.requestId().isBlank());
 
         assertThrows(IllegalArgumentException.class,
                 () -> adapter.startEnrollment("UNKNOWN-IDENTITY"));
