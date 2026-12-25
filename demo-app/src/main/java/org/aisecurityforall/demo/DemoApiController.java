@@ -2,6 +2,7 @@ package org.aisecurityforall.demo;
 
 import org.aisecurityforall.access.AccessRequestEngine;
 import org.aisecurityforall.access.AccessGrantAuthorizer;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,7 @@ public final class DemoApiController {
     private final DemoIdentityDirectory identities;
     private final DemoWebAuthnAdapter webAuthn;
     private final TamperEvidentAuditTrail auditTrail;
+    private final AccessRequestRateLimiter rateLimiter;
     private final String bootstrapToken;
 
     public DemoApiController(
@@ -66,7 +68,13 @@ public final class DemoApiController {
     }
 
     @PostMapping("/access-requests")
-    public AccessRequestEngine.AccessRequestReceipt requestAccess(@RequestBody AccessRequestPayload request) {
+    public AccessRequestEngine.AccessRequestReceipt requestAccess(
+            @RequestBody AccessRequestPayload request, HttpServletRequest servletRequest) {
+        if (!rateLimiter.tryAcquire(servletRequest.getRemoteAddr())) {
+            auditTrail.append("ACCESS_REQUEST_THROTTLED", "source-throttled",
+                    "access-request", "request:create", "DENIED");
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Request temporarily unavailable");
+        }
         auditTrail.append("ACCESS_REQUEST_INITIATED", "browser-session", "account:DEMO-0001",
                 "balance:read", "ACCEPTED");
         return accessEngine.requestAccess(new AccessRequestEngine.AccessRequestCommand(

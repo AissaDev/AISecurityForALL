@@ -86,6 +86,7 @@ class DemoApiControllerSecurityTest {
                 .andReturn();
 
         MvcResult unknown = mockMvc.perform(post("/api/access-requests")
+                        .with(request -> { request.setRemoteAddr("192.0.2.10"); return request; })
                         .cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
