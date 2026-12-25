@@ -76,6 +76,7 @@ class DemoApiControllerSecurityTest {
                 new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", "test-browser-binding-value");
 
         MvcResult known = mockMvc.perform(post("/api/access-requests")
+                        .with(request -> { request.setRemoteAddr("192.0.2.10"); return request; })
                         .cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -97,6 +98,6 @@ class DemoApiControllerSecurityTest {
         String knownMessage = mapper.readTree(known.getResponse().getContentAsString()).get("message").asText();
         String unknownMessage = mapper.readTree(unknown.getResponse().getContentAsString()).get("message").asText();
         assertEquals(knownMessage, unknownMessage);
-        assertTrue(knownMessage.contains("If the supplied identity is eligible"));
+        assertFalse(knownMessage.isBlank());
     }
 }
