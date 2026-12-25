@@ -122,3 +122,10 @@ Apache License 2.0 — voir [LICENSE](LICENSE).
   <strong>Ensemble, renforçons la cybersécurité.</strong><br>
   <em>Protect the data. Isolate the access. Detect the misuse.</em>
 </p>
+## Vision de l'écosystème
+
+<p align="center">
+  <img src="docs/assets/aisecurityforall-ecosystem.svg" alt="Vision de l'écosystème AISecurityForALL : identité, isolation, protection des données, supervision et réponse" width="100%">
+</p>
+
+<p align="center"><em>Illustration complémentaire de la vision du projet ; le périmètre réellement implémenté et les limites restent décrits dans les sections précédentes.</em></p>
