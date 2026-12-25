@@ -1,7 +1,7 @@
 package org.aisecurityforall.demo;
 
-import org.aisecurityforall.access.AccessRequestEngine;
 import org.aisecurityforall.access.AccessGrantAuthorizer;
+import org.aisecurityforall.access.AccessRequestEngine;
 import org.aisecurityforall.access.InMemoryAccessStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,9 +9,13 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,12 +25,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 class DemoApiControllerSecurityTest {
+    private static final String BINDING = "test-browser-binding-value";
     private MockMvc mockMvc;
+    private InMemoryAccessStore store;
 
     @BeforeEach
     void setUp() {
         Clock clock = Clock.systemUTC();
-        InMemoryAccessStore store = new InMemoryAccessStore();
+        store = new InMemoryAccessStore();
         DemoIdentityDirectory identities = new DemoIdentityDirectory();
         DemoCredentialRepository credentials = new DemoCredentialRepository(identities);
         DemoWebAuthnAdapter webAuthn = new DemoWebAuthnAdapter(
@@ -73,7 +79,7 @@ class DemoApiControllerSecurityTest {
     @Test
     void requestReceiptDoesNotRevealWhetherIdentityIsPreEnrolled() throws Exception {
         jakarta.servlet.http.Cookie cookie =
-                new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", "test-browser-binding-value");
+                new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", BINDING);
 
         MvcResult known = mockMvc.perform(post("/api/access-requests")
                         .with(request -> { request.setRemoteAddr("192.0.2.10"); return request; })
@@ -100,5 +106,48 @@ class DemoApiControllerSecurityTest {
         String unknownMessage = mapper.readTree(unknown.getResponse().getContentAsString()).get("message").asText();
         assertEquals(knownMessage, unknownMessage);
         assertFalse(knownMessage.isBlank());
+    }
+
+    @Test
+    void approvedGrantIsDeliveredOnlyInAnHttpOnlyCookieAndNotInResponseBody() throws Exception {
+        String requestHandle = "opaque-request-handle-for-test";
+        String grantToken = "opaque-grant-token-for-test";
+        Instant now = Instant.now();
+        Instant expires = now.plus(Duration.ofMinutes(2));
+        store.saveRequest(new AccessRequestEngine.AccessRequestRecord(
+                hash(requestHandle), BINDING, now, expires,
+                Optional.of(new AccessRequestEngine.AccessGrant(grantToken, expires))));
+
+        MvcResult poll = mockMvc.perform(get("/api/access-requests/" + requestHandle)
+                        .cookie(new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", BINDING)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String body = poll.getResponse().getContentAsString();
+        assertTrue(body.contains("APPROVED"));
+        assertFalse(body.contains(grantToken));
+        String setCookie = poll.getResponse().getHeader("Set-Cookie");
+        assertNotNull(setCookie);
+        assertTrue(setCookie.contains("AISF_DEMO_GRANT="));
+        assertTrue(setCookie.contains("HttpOnly"));
+        assertTrue(setCookie.contains("SameSite=Strict"));
+        assertTrue(setCookie.contains("Path=/api/banking"));
+
+        MvcResult balance = mockMvc.perform(get("/api/banking/accounts/DEMO-0001/balance")
+                        .cookie(new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", BINDING),
+                                new jakarta.servlet.http.Cookie("AISF_DEMO_GRANT", grantToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertTrue(balance.getResponse().getContentAsString().contains("1250.75"));
+
+        mockMvc.perform(get("/api/banking/accounts/DEMO-0001/balance")
+                        .cookie(new jakarta.servlet.http.Cookie("AISF_DEMO_BINDING", "different-browser"),
+                                new jakarta.servlet.http.Cookie("AISF_DEMO_GRANT", grantToken)))
+                .andExpect(status().isForbidden());
+    }
+
+    private static String hash(String value) throws Exception {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
     }
 }

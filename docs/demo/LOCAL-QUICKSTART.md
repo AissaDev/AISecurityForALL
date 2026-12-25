@@ -28,10 +28,10 @@ Open http://localhost:8080. The service binds to 127.0.0.1 only. WebAuthn is sup
 
 1. On the public demonstration page, use the local bootstrap section to add a passkey to the already pre-enrolled synthetic identity DEMO-CUSTOMER-001. This step does not create an identity and is protected by the local bootstrap token.
 2. Keep the device credential identifier displayed by the page.
-3. Choose "Demander l'accès". The browser receives a generic receipt and starts polling with its request handle and session binding.
+3. The browser first receives a server-generated HttpOnly, SameSite=Strict session-binding cookie. Choose "Demander l'accès"; the browser receives a generic receipt and polls with a random request handle. JavaScript never reads or sends the session binding.
 4. Open "Appareil de confiance" in a second tab. Enter the local bootstrap token and load pending requests.
 5. Verify the origin/resource/action and approve the request using the enrolled passkey.
-6. The server binds the request to an HttpOnly, SameSite=Strict cookie. The original browser receives a short-lived grant bound to that browser context, credential, audience, resource and action. It can then call the balance API.
+6. After approval, the server sets the short-lived grant in a second HttpOnly, SameSite=Strict cookie scoped only to /api/banking. The poll response contains only the approval status. The original browser can then call the balance API without exposing the grant to JavaScript.
 
 ## What this demonstrates
 
@@ -39,7 +39,7 @@ Open http://localhost:8080. The service binds to 127.0.0.1 only. WebAuthn is sup
 - One pre-enrolled identity; unknown identities receive the same public request message.
 - WebAuthn assertion verification through Yubico's Java server library.
 - The approving device does not receive the browser's grant token.
-- The original browser polls using a random request handle plus its session binding.
+- The original browser polls using a random request handle; the server validates the HttpOnly browser-binding cookie.
 - The bank API enforces the grant again for the exact resource/action.
 - Balance data is synthetic.
 
