@@ -31,7 +31,7 @@ Open http://localhost:8080. The service binds to 127.0.0.1 only. WebAuthn is sup
 3. Choose "Demander l'accès". The browser receives a generic receipt and starts polling with its request handle and session binding.
 4. Open "Appareil de confiance" in a second tab. Enter the local bootstrap token and load pending requests.
 5. Verify the origin/resource/action and approve the request using the enrolled passkey.
-6. The original browser receives a short-lived grant bound to its session, credential, audience, resource and action. It can then call the balance API.
+6. The server binds the request to an HttpOnly, SameSite=Strict cookie. The original browser receives a short-lived grant bound to that browser context, credential, audience, resource and action. It can then call the balance API.
 
 ## What this demonstrates
 
