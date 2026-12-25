@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">AISecurityForALL data protection lifecycle</title>
+<desc id="desc">Sensitive data is classified, encrypted, accessed through a protected key service, minimized for the recipient and recorded in an independent audit trail.</desc>
+<defs>
+ <linearGradient id="b" x2="1" y2="1"><stop stop-color="#061527"/><stop offset="1" stop-color="#102c49"/></linearGradient>
+ <linearGradient id="c" x2="1"><stop stop-color="#38d9eb"/><stop offset="1" stop-color="#2780ff"/></linearGradient>
+</defs>
+<rect width="1200" height="420" rx="24" fill="url(#b)"/>
+<text x="600" y="58" fill="#f3f9ff" font-family="Inter,Arial" font-size="30" text-anchor="middle" font-weight="800">DATA PROTECTION — FROM STORAGE TO EVERY USE</text>
+<text x="600" y="88" fill="#9cc5dd" font-family="Inter,Arial" font-size="16" text-anchor="middle">A stolen database should not automatically disclose usable information.</text>
+<g font-family="Inter,Arial" text-anchor="middle">
+ <g transform="translate(38 140)">
+  <rect width="190" height="160" rx="16" fill="#123653" stroke="#54dbf2" stroke-width="2"/>
+  <circle cx="95" cy="45" r="27" fill="#0b243d" stroke="#71e9ff"/><path d="M84 34h22v24H84zM89 29h22" stroke="#d9fbff" fill="none" stroke-width="2"/>
+  <text x="95" y="96" fill="#8defff" font-size="18" font-weight="800">CLASSIFY</text>
+  <text x="95" y="122" fill="#edfaff" font-size="14">Sensitive data</text><text x="95" y="143" fill="#edfaff" font-size="14">and purpose</text>
+ </g>
+ <g transform="translate(268 140)">
+  <rect width="190" height="160" rx="16" fill="#123653" stroke="#54dbf2" stroke-width="2"/>
+  <circle cx="95" cy="45" r="27" fill="#0b243d" stroke="#71e9ff"/><rect x="83" y="42" width="24" height="19" rx="4" fill="none" stroke="#e7fbff" stroke-width="2.5"/><path d="M88 42v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#e7fbff" stroke-width="2.5"/>
+  <text x="95" y="96" fill="#8defff" font-size="18" font-weight="800">ENCRYPT</text>
+  <text x="95" y="122" fill="#edfaff" font-size="14">AEAD + envelope</text><text x="95" y="143" fill="#edfaff" font-size="14">encryption</text>
+ </g>
+ <g transform="translate(498 140)">
+  <rect width="190" height="160" rx="16" fill="#26234c" stroke="#a995ff" stroke-width="2"/>
+  <circle cx="95" cy="45" r="27" fill="#3b3470" stroke="#c8baff"/><path d="M88 40a9 9 0 1 1 18 0v7H88z" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="97" cy="52" r="4" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M97 56v7" stroke="#fff" stroke-width="2.5"/>
+  <text x="95" y="96" fill="#cabbff" font-size="18" font-weight="800">AUTHORIZE</text>
+  <text x="95" y="122" fill="#f4f0ff" font-size="14">Identity + policy</text><text x="95" y="143" fill="#f4f0ff" font-size="14">+ key control</text>
+ </g>
+ <g transform="translate(728 140)">
+  <rect width="190" height="160" rx="16" fill="#123a37" stroke="#53e0b0" stroke-width="2"/>
+  <circle cx="95" cy="45" r="27" fill="#14504a" stroke="#8affd5"/><path d="M83 47h24M95 35v24M86 39l18 18M104 39 86 57" stroke="#dffff3" stroke-width="2"/>
+  <text x="95" y="96" fill="#83f4cb" font-size="18" font-weight="800">MINIMIZE</text>
+  <text x="95" y="122" fill="#edfff8" font-size="14">Only necessary</text><text x="95" y="143" fill="#edfff8" font-size="14">plaintext returned</text>
+ </g>
+ <g transform="translate(958 140)">
+  <rect width="204" height="160" rx="16" fill="#3b2b1c" stroke="#ffc16b" stroke-width="2"/>
+  <circle cx="102" cy="45" r="27" fill="#63421f" stroke="#ffdaa0"/><path d="M90 32h17l8 8v20H90zM107 32v9h8M95 48h15M95 54h15" stroke="#fff0d6" fill="none" stroke-width="2"/>
+  <text x="102" y="96" fill="#ffd08a" font-size="18" font-weight="800">TRACE</text>
+  <text x="102" y="122" fill="#fff7ec" font-size="14">Audit + export</text><text x="102" y="143" fill="#fff7ec" font-size="14">provenance</text>
+ </g>
+</g>
+<g fill="none" stroke="url(#c)" stroke-width="4" stroke-linecap="round"><path d="M230 220h32m-9-9 9 9-9 9"/><path d="M460 220h32m-9-9 9 9-9 9"/><path d="M690 220h32m-9-9 9 9-9 9"/><path d="M920 220h32m-9-9 9 9-9 9"/></g>
+<text x="600" y="360" fill="#b9e8f4" font-family="Inter,Arial" font-size="16" text-anchor="middle">Separate the data • Separate the keys • Verify every use • Record every sensitive access</text>
+</svg>
