@@ -47,6 +47,8 @@ Open http://localhost:8080. The service binds to 127.0.0.1 only. WebAuthn is sup
 
 - Identity, challenges, credentials, notifications and grants are stored in memory and disappear on restart.
 - The trusted-device page simulates push delivery. Replace it with a protected mobile application/push adapter before any real deployment.
-- No TLS termination, distributed storage, KMS/HSM integration, rate limiting, risk engine or durable audit pipeline is included yet.
+- The synthetic account record is encrypted with AES-GCM using an ephemeral in-memory DEK. This demonstrates ciphertext-at-rest only; it is not a KMS/HSM integration.
+- Data reads are added to an in-memory SHA-256 hash-chain audit trail. It detects modification within the live chain but is not durable or independently administered.
+- No TLS termination, distributed storage, KMS/HSM integration, rate limiting or risk engine is included yet.
 - The demo bootstrap token is a local development control, not a production enrollment ceremony.
 - This prototype makes no claim of RGPD compliance or production security assurance.
