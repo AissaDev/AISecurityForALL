@@ -374,9 +374,9 @@ public final class AccessRequestEngine {
     }
 
     public interface GrantRepository {
-        void save(AccessGrantRecord record);
-        Optional<AccessGrantRecord> findByTokenHash(String tokenHash);
-        void revoke(String tokenHash);
+        void saveGrant(AccessGrantRecord record);
+        Optional<AccessGrantRecord> findGrantByTokenHash(String tokenHash);
+        void revokeGrant(String tokenHash);
     }
 
     /** Must enqueue to a trusted, pre-enrolled device channel; never create a login URL. */
