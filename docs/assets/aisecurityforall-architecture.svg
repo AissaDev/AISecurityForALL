@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+<title id="title">AISecurityForALL isolated security zones</title>
+<desc id="desc">Five separated security zones: public, business, data, security and security operations, connected only through explicitly authorized flows.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07182a"/><stop offset="1" stop-color="#0d2944"/></linearGradient>
+ <linearGradient id="line" x2="1"><stop stop-color="#36dff5"/><stop offset="1" stop-color="#3c8bff"/></linearGradient>
+ <filter id="s"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="600" rx="24" fill="url(#bg)"/>
+<text x="600" y="62" fill="#f2f8ff" font-family="Inter,Arial" font-size="31" text-anchor="middle" font-weight="800">FIVE TRUST ZONES • ZERO IMPLICIT TRUST</text>
+<text x="600" y="95" fill="#9fc6df" font-family="Inter,Arial" font-size="16" text-anchor="middle">Every cross-zone request is authenticated, authorized, minimal and audited.</text>
+<rect x="55" y="135" width="1090" height="90" rx="16" fill="#0b314d" stroke="#45d7f0" stroke-width="2"/>
+<text x="600" y="170" fill="#77e9ff" font-family="Inter,Arial" font-size="18" font-weight="800" text-anchor="middle">INTERNET / USERS / PARTNERS</text>
+<text x="600" y="198" fill="#d5e9f5" font-family="Inter,Arial" font-size="15" text-anchor="middle">Public browsers • Mobile clients • Staff devices • Approved services</text>
+<g stroke="url(#line)" stroke-width="3" fill="none" filter="url(#s)">
+ <path d="M160 225V270"/><path d="M378 225V270"/><path d="M600 225V270"/><path d="M822 225V270"/><path d="M1040 225V270"/>
+</g>
+<g font-family="Inter,Arial" text-anchor="middle">
+ <g transform="translate(48 272)">
+  <rect width="210" height="172" rx="16" fill="#102c49" stroke="#32bde9" stroke-width="2"/>
+  <circle cx="105" cy="43" r="22" fill="#113f65" stroke="#64ddff"/><path d="M92 44h26M105 31v26" stroke="#a9f0ff" stroke-width="3"/>
+  <text x="105" y="88" fill="#65ddff" font-size="18" font-weight="800">A — PUBLIC</text>
+  <text x="105" y="115" fill="#ecf7ff" font-size="14">Vitrine • contenus</text><text x="105" y="137" fill="#ecf7ff" font-size="14">demande d'accès</text>
+  <text x="105" y="159" fill="#ffbd83" font-size="12">Aucun accès direct aux données</text>
+ </g>
+ <g transform="translate(272 272)">
+  <rect width="210" height="172" rx="16" fill="#102f3c" stroke="#35d6a6" stroke-width="2"/>
+  <circle cx="105" cy="43" r="22" fill="#124b4a" stroke="#64f4ca"/><path d="M93 51v-17h24v17M88 55h34" stroke="#b5ffe9" stroke-width="3" fill="none"/>
+  <text x="105" y="88" fill="#67e9bf" font-size="18" font-weight="800">B — BUSINESS</text>
+  <text x="105" y="115" fill="#ecf7ff" font-size="14">Agences • workflows</text><text x="105" y="137" fill="#ecf7ff" font-size="14">services métier</text>
+  <text x="105" y="159" fill="#c7fce9" font-size="12">Droits métier limités</text>
+ </g>
+ <g transform="translate(496 272)">
+  <rect width="210" height="172" rx="16" fill="#392031" stroke="#ff6d86" stroke-width="2"/>
+  <circle cx="105" cy="43" r="22" fill="#562b42" stroke="#ff8fa5"/><ellipse cx="105" cy="36" rx="12" ry="5" fill="none" stroke="#ffd3dc" stroke-width="2"/><path d="M93 36v15c0 7 24 7 24 0V36M93 43c0 7 24 7 24 0" fill="none" stroke="#ffd3dc" stroke-width="2"/>
+  <text x="105" y="88" fill="#ff9bad" font-size="18" font-weight="800">C — DATA</text>
+  <text x="105" y="115" fill="#fff0f3" font-size="14">Comptes • données</text><text x="105" y="137" fill="#fff0f3" font-size="14">stockage chiffré</text>
+  <text x="105" y="159" fill="#ffd0d8" font-size="12">Enclave restreinte</text>
+ </g>
+ <g transform="translate(720 272)">
+  <rect width="210" height="172" rx="16" fill="#25234a" stroke="#a38dff" stroke-width="2"/>
+  <circle cx="105" cy="43" r="22" fill="#3c3476" stroke="#c7b9ff"/><path d="M105 25 120 31v12c0 13-9 20-15 24-6-4-15-11-15-24V31Z" fill="none" stroke="#eee8ff" stroke-width="2"/><path d="M99 42v-4a6 6 0 0 1 12 0v4" stroke="#eee8ff" stroke-width="2" fill="none"/><rect x="98" y="42" width="14" height="11" rx="2" fill="none" stroke="#eee8ff" stroke-width="2"/>
+  <text x="105" y="88" fill="#c6b8ff" font-size="18" font-weight="800">D — SECURITY</text>
+  <text x="105" y="115" fill="#f4f0ff" font-size="14">Identités • politiques</text><text x="105" y="137" fill="#f4f0ff" font-size="14">challenges • clés</text>
+  <text x="105" y="159" fill="#ded6ff" font-size="12">Contrôle indépendant</text>
+ </g>
+ <g transform="translate(944 272)">
+  <rect width="210" height="172" rx="16" fill="#3c2b19" stroke="#ffb14d" stroke-width="2"/>
+  <circle cx="105" cy="43" r="22" fill="#61411c" stroke="#ffd08b"/><path d="M90 52V36h30v16M95 47l6-6 6 5 8-9" fill="none" stroke="#ffe0ad" stroke-width="2.5"/>
+  <text x="105" y="88" fill="#ffc16b" font-size="18" font-weight="800">E — SECURITY OPS</text>
+  <text x="105" y="115" fill="#fff7eb" font-size="14">Audit • alertes</text><text x="105" y="137" fill="#fff7eb" font-size="14">détection • forensic</text>
+  <text x="105" y="159" fill="#ffe3bd" font-size="12">Journalisation indépendante</text>
+ </g>
+</g>
+<rect x="150" y="486" width="900" height="70" rx="15" fill="#0d3852" stroke="#2fc5e8" stroke-width="2"/>
+<text x="600" y="515" fill="#eafaff" font-family="Inter,Arial" font-size="17" font-weight="800" text-anchor="middle">CONTROLLED FLOWS ONLY</text>
+<text x="600" y="539" fill="#9fe8f8" font-family="Inter,Arial" font-size="14" text-anchor="middle">Workload identity • Mutual TLS • Per-resource authorization • Audit</text>
+</svg>
