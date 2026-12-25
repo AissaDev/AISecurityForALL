@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AISecurityForALL — Banque Démo</title>
+<style>
+:root{color-scheme:dark;--bg:#07182a;--panel:#102b43;--line:#24516d;--cyan:#69e4f2;--green:#57d6a5;--orange:#ffad66;--muted:#a9c5d8;--white:#f4f9fc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 12%,#133b55 0,transparent 28%),linear-gradient(145deg,#061321,#0b2036);color:var(--white);font:16px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 22px 70px}.brand{display:flex;align-items:center;gap:14px}.mark{width:48px;height:48px;border:2px solid var(--cyan);border-radius:16px;display:grid;place-items:center;color:var(--cyan);font-size:25px}
+.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:2px;font-weight:800}.hero{padding:40px 0 24px}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;margin:12px 0 18px;max-width:760px}.hero p{color:var(--muted);max-width:740px;font-size:18px}
+.slogan{border-left:3px solid var(--orange);padding:10px 18px;margin:26px 0;color:#ffe1c7;font-weight:650}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:22px}.card{background:linear-gradient(155deg,#102d46,#0d253c);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 20px 60px #0003}
+h2{margin:0 0 8px;font-size:23px}label{display:block;color:var(--muted);font-size:14px;margin:16px 0 6px}input{width:100%;background:#081b2d;color:white;border:1px solid #32627e;border-radius:10px;padding:13px;font:inherit}
+button,.button{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:11px;padding:13px 18px;background:linear-gradient(90deg,#24a9bc,#287bd0);color:white;font-weight:750;font-size:15px;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5;cursor:wait}.secondary{background:#183c55;border:1px solid #37617a}.status{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:16px;color:var(--muted);min-height:50px;white-space:pre-wrap}
+.pill{display:inline-block;border:1px solid #327a71;color:#8ef0c9;border-radius:30px;padding:4px 10px;font-size:12px;font-weight:800}.tiny{color:var(--muted);font-size:13px}.steps{display:grid;gap:12px;margin-top:16px}.step{display:flex;gap:12px;align-items:flex-start;color:var(--muted)}.num{width:25px;height:25px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;color:var(--cyan);flex:0 0 25px;font-size:12px}
+.hidden{display:none!important}.warning{color:#ffd2a5}.result{font-size:36px;font-weight:800;color:var(--green);margin:12px 0}.footer{margin-top:32px;color:#7295ac;font-size:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.hero{padding-top:28px}.card{padding:19px}}
+</style></head>
+<body><main>
+<div class="brand"><div class="mark">⛨</div><div><div class="eyebrow">AISecurityForALL</div><strong>Banque Démo</strong></div><span class="pill" style="margin-left:auto">ENVIRONNEMENT SYNTHÉTIQUE</span></div>
+<section class="hero"><div class="eyebrow">ACCÈS PRIVÉ À LA DEMANDE</div>
+<h1>Vos données ne sont jamais accessibles par défaut.</h1>
+<p>Cette banque fictive démontre un autre parcours : pas de page de connexion bancaire classique. Vous demandez un accès, un appareil de confiance l'approuve avec une passkey, puis une autorisation limitée revient à votre navigateur d'origine.</p>
+<div class="slogan">Même volée, une donnée doit rester protégée. Même consultée, elle doit laisser une trace. Même autorisée, son utilisation doit rester limitée.</div></section>
+<div class="layout">
+<section class="card"><span class="pill">PAS DE FORMULAIRE LOGIN</span><h2 style="margin-top:13px">Demander un accès privé</h2>
+<p class="tiny">Seule l'identité de démonstration déjà pré-enregistrée peut obtenir une demande d'approbation. Cette référence n'est pas un mot de passe.</p>
+<label for="identityHandle">Référence de l'identité pré-enregistrée</label><input id="identityHandle" value="DEMO-CUSTOMER-001" autocomplete="off">
+<label for="credentialId">Identifiant de l'appareil déjà enrôlé</label><input id="credentialId" placeholder="Enrôlez d'abord une passkey sur cet appareil" autocomplete="off">
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button id="requestButton" disabled>Demander l'accès</button><a class="button secondary" href="/trusted-device.html" target="_blank" rel="noopener">Ouvrir l'appareil de confiance</a></div>
+<div id="requestStatus" class="status" role="status">Vérification de la configuration de démonstration…</div>
+<div id="balancePanel" class="hidden"><div class="tiny" style="margin-top:18px">SOLDE DU COMPTE SYNTHÉTIQUE DEMO-0001</div><div id="balanceValue" class="result">—</div><div class="tiny">Affiché uniquement après autorisation limitée au compte et à l'action.</div></div>
+</section>
+<aside class="card"><h2>Comment fonctionne l'accès ?</h2><div class="steps">
+<div class="step"><span class="num">1</span><span>Votre navigateur crée une demande temporaire liée à sa session.</span></div>
+<div class="step"><span class="num">2</span><span>Si l'identité et l'appareil sont déjà enregistrés, une demande apparaît sur l'appareil de confiance.</span></div>
+<div class="step"><span class="num">3</span><span>L'appareil valide avec une passkey WebAuthn et une vérification utilisateur.</span></div>
+<div class="step"><span class="num">4</span><span>Le navigateur d'origine récupère un droit court, limité à une ressource et une action.</span></div>
+<div class="step"><span class="num">5</span><span>L'API vérifie à nouveau ce droit avant de révéler le solde.</span></div>
+</div><div style="margin-top:22px" class="tiny warning">Démonstrateur local uniquement. Les comptes et soldes sont fictifs ; la livraison de notification est simulée par une page locale.</div></aside>
+</div>
+<section class="card hidden" id="enrollmentCard" style="margin-top:18px"><span class="pill">ENRÔLEMENT LOCAL INITIAL</span>
+<h2 style="margin-top:12px">Pré-enregistrer une passkey pour l'identité de démonstration</h2>
+<p class="tiny">Cette opération ne crée pas de client. Elle ajoute un authentificateur à l'identité fictive déjà présente. Elle est protégée par un jeton de bootstrap local et n'est pas un parcours public de production.</p>
+<label for="bootstrapToken">Jeton de bootstrap local (variable AISF_DEMO_BOOTSTRAP_TOKEN)</label><input id="bootstrapToken" type="password" autocomplete="off">
+<button id="enrollButton" class="secondary" style="margin-top:14px">Enregistrer une passkey sur cet appareil</button>
+<div id="enrollStatus" class="status" role="status">Ce poste ne possède pas encore de passkey enregistrée pour l'identité fictive.</div></section>
+<div class="footer">AISecurityForALL • Démonstrateur V1 en construction • Aucune connexion à une banque réelle • Données synthétiques uniquement</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const toBytes=value=>{const padded=value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4);const raw=atob(padded);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes.buffer;};
+const fromBytes=value=>{const bytes=new Uint8Array(value);let raw="";for(const byte of bytes)raw+=String.fromCharCode(byte);return btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");};
+const sessionBinding=()=>{let value=sessionStorage.getItem("aisf.sessionBinding");if(!value){value=fromBytes(crypto.getRandomValues(new Uint8Array(32)));sessionStorage.setItem("aisf.sessionBinding",value);}return value;};
+const api=async(path,options={})=>{const response=await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});if(!response.ok)throw new Error("La demande n'a pas pu être traitée ("+response.status+").");return response.status===204?null:response.json();};
+async function refreshConfig(){try{const config=await api("/api/demo/config");$("credentialId").value=sessionStorage.getItem("aisf.credentialId")||"";$("requestButton").disabled=!config.passkeyReady;$("enrollmentCard").classList.toggle("hidden",config.passkeyReady||!config.bootstrapEnabled);$("requestStatus").textContent=config.passkeyReady?"Identité pré-enregistrée. Passkey déjà enrôlée. Vous pouvez demander un accès.":"Aucune passkey enrôlée sur ce poste. Utilisez l'enrôlement local distinct ci-dessous.";}catch(e){$("requestStatus").textContent=e.message;}}
+async function enrollPasskey(){const token=$("bootstrapToken").value.trim();if(!token){$("enrollStatus").textContent="Renseignez le jeton de bootstrap local.";return;}try{$("enrollButton").disabled=true;$("enrollStatus").textContent="Préparation de l'enrôlement passkey…";const start=await api("/api/demo/enrollment/start",{method:"POST",headers:{"X-Demo-Bootstrap-Token":token},body:JSON.stringify({opaqueIdentityHandle:$("identityHandle").value.trim()})});const publicKey=JSON.parse(start.publicKeyOptionsJson);publicKey.challenge=toBytes(publicKey.challenge);publicKey.user.id=toBytes(publicKey.user.id);if(publicKey.excludeCredentials)publicKey.excludeCredentials=publicKey.excludeCredentials.map(c=>({...c,id:toBytes(c.id)}));const credential=await navigator.credentials.create({publicKey});const serialized={id:credential.id,rawId:fromBytes(credential.rawId),type:credential.type,response:{attestationObject:fromBytes(credential.response.attestationObject),clientDataJSON:fromBytes(credential.response.clientDataJSON),transports:credential.response.getTransports?credential.response.getTransports():[]},clientExtensionResults:credential.getClientExtensionResults(),authenticatorAttachment:credential.authenticatorAttachment};const done=await api("/api/demo/enrollment/finish",{method:"POST",headers:{"X-Demo-Bootstrap-Token":token},body:JSON.stringify({requestId:start.requestId,credentialJson:JSON.stringify(serialized)})});sessionStorage.setItem("aisf.credentialId",done.credentialId);$("credentialId").value=done.credentialId;$("enrollStatus").textContent="Passkey enregistrée pour l'identité fictive.";await refreshConfig();}catch(e){$("enrollStatus").textContent=e.message;}finally{$("enrollButton").disabled=false;}}
+async function pollUntilApproved(requestHandle,credentialId){const start=Date.now();while(Date.now()-start<65000){await new Promise(r=>setTimeout(r,1500));const poll=await api("/api/access-requests/"+encodeURIComponent(requestHandle),{headers:{"X-Session-Binding":sessionBinding()}});if(poll.status==="APPROVED"&&poll.grant){$("requestStatus").textContent="Accès approuvé sur l'appareil de confiance. Vérification du droit par l'API bancaire…";const balance=await api("/api/banking/accounts/DEMO-0001/balance",{headers:{"Authorization":"Bearer "+poll.grant.opaqueGrantToken,"X-Session-Binding":sessionBinding(),"X-Device-Credential":credentialId}});$("balanceValue").textContent=balance.balance.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+balance.currency;$("balancePanel").classList.remove("hidden");$("requestStatus").textContent="Lecture autorisée pour le compte DEMO-0001 et l'action balance:read.";return;}if(poll.status==="EXPIRED"){$("requestStatus").textContent="La demande a expiré. Relancez une nouvelle demande.";return;}}$("requestStatus").textContent="Aucune approbation reçue dans le délai. La demande est terminée.";}
+async function requestAccess(){const credentialId=$("credentialId").value.trim();if(!credentialId){$("requestStatus").textContent="Aucune passkey pré-enregistrée détectée.";return;}$("requestButton").disabled=true;$("balancePanel").classList.add("hidden");try{$("requestStatus").textContent="Demande envoyée. Vérifiez votre appareil de confiance…";const receipt=await api("/api/access-requests",{method:"POST",body:JSON.stringify({opaqueIdentityHandle:$("identityHandle").value.trim(),sessionBinding:sessionBinding(),deviceCredentialId:credentialId})});$("requestStatus").textContent=receipt.message;await pollUntilApproved(receipt.requestHandle,credentialId);}catch(e){$("requestStatus").textContent=e.message;}finally{$("requestButton").disabled=false;}}
+$("enrollButton").addEventListener("click",enrollPasskey);$("requestButton").addEventListener("click",requestAccess);refreshConfig();
+</script></body></html>

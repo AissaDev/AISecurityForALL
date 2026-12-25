@@ -1,0 +1,52 @@
+# Local bank demonstrator
+
+This is a fictional, localhost-only demonstration. It uses synthetic identity/account data and in-memory stores. It is not suitable for real customer data or deployment.
+
+## Requirements
+
+- Java 21
+- Maven 3.9+
+- A browser supporting WebAuthn/passkeys (Windows Hello, platform authenticator or security key)
+
+## Start
+
+PowerShell:
+
+    $bytes = New-Object byte[] 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+    $env:AISF_DEMO_BOOTSTRAP_TOKEN = [Convert]::ToBase64String($bytes)
+    mvn -pl demo-app -am spring-boot:run
+
+Bash:
+
+    export AISF_DEMO_BOOTSTRAP_TOKEN="$(openssl rand -base64 32)"
+    mvn -pl demo-app -am spring-boot:run
+
+Open http://localhost:8080. The service binds to 127.0.0.1 only. WebAuthn is supported on localhost as a secure-context exception.
+
+## First use
+
+1. On the public demonstration page, use the local bootstrap section to add a passkey to the already pre-enrolled synthetic identity DEMO-CUSTOMER-001. This step does not create an identity and is protected by the local bootstrap token.
+2. Keep the device credential identifier displayed by the page.
+3. Choose "Demander l'accès". The browser receives a generic receipt and starts polling with its request handle and session binding.
+4. Open "Appareil de confiance" in a second tab. Enter the local bootstrap token and load pending requests.
+5. Verify the origin/resource/action and approve the request using the enrolled passkey.
+6. The original browser receives a short-lived grant bound to its session, credential, audience, resource and action. It can then call the balance API.
+
+## What this demonstrates
+
+- No public login form or /login API.
+- One pre-enrolled identity; unknown identities receive the same public request message.
+- WebAuthn assertion verification through Yubico's Java server library.
+- The approving device does not receive the browser's grant token.
+- The original browser polls using a random request handle plus its session binding.
+- The bank API enforces the grant again for the exact resource/action.
+- Balance data is synthetic.
+
+## Limitations
+
+- Identity, challenges, credentials, notifications and grants are stored in memory and disappear on restart.
+- The trusted-device page simulates push delivery. Replace it with a protected mobile application/push adapter before any real deployment.
+- No TLS termination, distributed storage, KMS/HSM integration, rate limiting, risk engine or durable audit pipeline is included yet.
+- The demo bootstrap token is a local development control, not a production enrollment ceremony.
+- This prototype makes no claim of RGPD compliance or production security assurance.
