@@ -114,6 +114,9 @@ class DemoApiControllerSecurityTest {
         String grantToken = "opaque-grant-token-for-test";
         Instant now = Instant.now();
         Instant expires = now.plus(Duration.ofMinutes(2));
+        store.saveGrant(new AccessRequestEngine.AccessGrantRecord(
+                hash(grantToken), "demo-customer-001", BINDING, "credential-001",
+                "banking-api", "account:DEMO-0001", "balance:read", now, expires));
         store.saveRequest(new AccessRequestEngine.AccessRequestRecord(
                 hash(requestHandle), BINDING, now, expires,
                 Optional.of(new AccessRequestEngine.AccessGrant(grantToken, expires))));
