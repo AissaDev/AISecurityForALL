@@ -16,3 +16,10 @@
 | ADR-012 | Exfiltration detection and incident evidence | Accepted |
 | ADR-013 | Pre-enrolled identity and access-request engine | Accepted |
 | ADR-014 | Resource-level grant enforcement | Accepted |
+| ADR-015 | WebAuthn approval from a pre-enrolled trusted device | Accepted |
+| ADR-016 | Encrypted synthetic banking data | Accepted |
+| ADR-017 | Tamper-evident access audit | Accepted |
+| ADR-018 | Server-issued HttpOnly browser binding | Accepted |
+| ADR-019 | HttpOnly grant cookie delivery | Accepted |
+| ADR-020 | Access request rate limiting and HTTP cache controls | Accepted |
+| ADR-021 | Explicit localhost-only production boundary | Accepted |
