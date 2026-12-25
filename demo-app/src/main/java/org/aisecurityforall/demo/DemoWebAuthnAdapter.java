@@ -21,7 +21,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -37,9 +40,12 @@ public final class DemoWebAuthnAdapter implements
         AccessRequestEngine.NotificationPort,
         AccessRequestEngine.WebAuthnAssertionVerifier {
 
+    private static final Duration REGISTRATION_TTL = Duration.ofMinutes(5);
+
     private final DemoIdentityDirectory identities;
     private final DemoCredentialRepository credentials;
     private final RelyingParty relyingParty;
+    private final Clock clock;
     private final ConcurrentMap<String, PendingRegistration> registrations = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, PendingApproval> approvals = new ConcurrentHashMap<>();
 
@@ -48,8 +54,10 @@ public final class DemoWebAuthnAdapter implements
             DemoCredentialRepository credentials,
             @Value("${aisf.webauthn.rp-id:localhost}") String rpId,
             @Value("${aisf.webauthn.rp-name:AISecurityForALL Demo}") String rpName,
-            @Value("${aisf.webauthn.origin:http://localhost:8080}") String origin) {
+            @Value("${aisf.webauthn.origin:http://localhost:8080}") String origin,
+            Clock clock) {
         this.identities = identities;
+        this.clock = Objects.requireNonNull(clock, "clock");
         this.credentials = credentials;
         RelyingPartyIdentity rpIdentity = RelyingPartyIdentity.builder().id(rpId).name(rpName).build();
         this.relyingParty = RelyingParty.builder()
@@ -64,6 +72,8 @@ public final class DemoWebAuthnAdapter implements
     }
 
     public RegistrationStart startEnrollment(String opaqueIdentityHandle) {
+        Instant now = clock.instant();
+        cleanupExpiredState(now);
         AccessRequestEngine.EnrolledIdentity identity = identities.findByOpaqueHandle(opaqueIdentityHandle)
                 .orElseThrow(() -> new IllegalArgumentException("Only a pre-enrolled demo identity can add a passkey"));
         if (!identity.isActive()) throw new IllegalStateException("Demo identity is not active");
@@ -83,7 +93,7 @@ public final class DemoWebAuthnAdapter implements
                         .build());
 
         String requestId = UUID.randomUUID().toString();
-        registrations.put(requestId, new PendingRegistration(identity.identityId(), options));
+        registrations.put(requestId, new PendingRegistration(identity.identityId(), options, now.plus(REGISTRATION_TTL)));
         try {
             return new RegistrationStart(requestId, options.toCredentialsCreateJson());
         } catch (Exception serializationFailure) {
@@ -93,8 +103,12 @@ public final class DemoWebAuthnAdapter implements
     }
 
     public EnrollmentResult finishEnrollment(String requestId, String credentialJson) {
-        PendingRegistration pending = registrations.remove(requestId);
-        if (pending == null) throw new IllegalArgumentException("No enrollment is pending for this request");
+        Instant now = clock.instant();
+        cleanupExpiredState(now);
+        PendingRegistration pending = requestId == null ? null : registrations.remove(requestId);
+        if (pending == null || !pending.expiresAt().isAfter(now)) {
+            throw new IllegalArgumentException("No enrollment is pending or the request has expired");
+        }
         try {
             var credential = PublicKeyCredential.parseRegistrationResponseJson(credentialJson);
             RegistrationResult result = relyingParty.finishRegistration(
@@ -119,6 +133,9 @@ public final class DemoWebAuthnAdapter implements
 
     @Override
     public void enqueue(AccessRequestEngine.AccessNotification notification) {
+        Instant now = clock.instant();
+        cleanupExpiredState(now);
+        if (!notification.expiresAt().isAfter(now)) return;
         AssertionRequest request = relyingParty.startAssertion(
                 StartAssertionOptions.builder()
                         .username(notification.identityId())
@@ -139,6 +156,7 @@ public final class DemoWebAuthnAdapter implements
             String challengeToken,
             String credentialId,
             byte[] signedAssertion) {
+        cleanupExpiredState(clock.instant());
         PendingApproval pending = approvals.get(challengeId);
         if (pending == null
                 || !pending.notification().challengeToken().equals(challengeToken)
@@ -165,9 +183,9 @@ public final class DemoWebAuthnAdapter implements
     }
 
     public List<DeviceRequest> pendingDeviceRequests() {
-        Instant now = Instant.now();
+        Instant now = clock.instant();
+        cleanupExpiredState(now);
         return approvals.values().stream()
-                .filter(p -> p.notification().expiresAt().isAfter(now))
                 .map(p -> new DeviceRequest(
                         p.notification().challengeId(),
                         p.notification().challengeToken(),
@@ -182,12 +200,18 @@ public final class DemoWebAuthnAdapter implements
 
     public void removePendingApproval(UUID challengeId) { approvals.remove(challengeId); }
 
+    private void cleanupExpiredState(Instant now) {
+        registrations.entrySet().removeIf(entry -> !entry.getValue().expiresAt().isAfter(now));
+        approvals.entrySet().removeIf(entry -> !entry.getValue().notification().expiresAt().isAfter(now));
+    }
+
     public record RegistrationStart(String requestId, String publicKeyOptionsJson) { }
     public record EnrollmentResult(String credentialId, boolean passkeyReady) { }
     public record DeviceRequest(UUID challengeId, String challengeToken, String deviceCredentialId,
                                 String audience, String resource, String action,
                                 String publicKeyOptionsJson, Instant expiresAt) { }
-    private record PendingRegistration(String identityId, PublicKeyCredentialCreationOptions options) { }
+    private record PendingRegistration(String identityId, PublicKeyCredentialCreationOptions options,
+                                       Instant expiresAt) { }
     private record PendingApproval(AccessRequestEngine.AccessNotification notification,
                                    AssertionRequest request, String publicKeyOptionsJson) { }
 }
