@@ -36,7 +36,7 @@ class DemoApiControllerSecurityTest {
         DemoIdentityDirectory identities = new DemoIdentityDirectory();
         DemoCredentialRepository credentials = new DemoCredentialRepository(identities);
         DemoWebAuthnAdapter webAuthn = new DemoWebAuthnAdapter(
-                identities, credentials, "localhost", "AISecurityForALL Demo", "http://localhost:8080");
+                identities, credentials, "localhost", "AISecurityForALL Demo", "http://localhost:8080", clock);
         TamperEvidentAuditTrail audit = new TamperEvidentAuditTrail(clock);
         AccessGrantAuthorizer authorizer = new AccessGrantAuthorizer(store, clock);
         SecureBankingService banking = new SecureBankingService(authorizer, new EncryptedAccountStore(), audit);
