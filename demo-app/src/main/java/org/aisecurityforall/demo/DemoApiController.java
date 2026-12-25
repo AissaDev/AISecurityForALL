@@ -29,12 +29,14 @@ public final class DemoApiController {
             DemoIdentityDirectory identities,
             DemoWebAuthnAdapter webAuthn,
             TamperEvidentAuditTrail auditTrail,
+            AccessRequestRateLimiter rateLimiter,
             @Value("${aisf.demo.bootstrap-token:}") String bootstrapToken) {
         this.accessEngine = accessEngine;
         this.bankingService = bankingService;
         this.identities = identities;
         this.webAuthn = webAuthn;
         this.auditTrail = auditTrail;
+        this.rateLimiter = rateLimiter;
         this.bootstrapToken = bootstrapToken;
     }
 
