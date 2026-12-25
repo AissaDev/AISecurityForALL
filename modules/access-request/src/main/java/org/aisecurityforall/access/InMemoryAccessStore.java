@@ -66,7 +66,8 @@ public final class InMemoryAccessStore implements
             updated.set(true);
             return new AccessRequestEngine.AccessRequestRecord(
                     current.requestHandleHash(), current.sessionBinding(), current.createdAt(),
-                    current.expiresAt(), Optional.of(grant));
+                    grant.expiresAt().isAfter(current.expiresAt()) ? grant.expiresAt() : current.expiresAt(),
+                    Optional.of(grant));
         });
         return updated.get();
     }
