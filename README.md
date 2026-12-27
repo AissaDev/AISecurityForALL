@@ -163,3 +163,9 @@ Apache License 2.0 — voir [LICENSE](LICENSE).
   <strong>Ensemble, renforçons la cybersécurité.</strong><br>
   <em>Protect the data. Isolate the access. Detect the misuse.</em>
 </p>
+
+## Project discovery
+
+AISecurityForALL is an open-source, data-centric cybersecurity project exploring protection of sensitive information through strong identity, least-privilege authorization, encryption, isolated trust zones, audit trails and misuse detection. Its reference demonstrations use synthetic data to explore secure access patterns, WebAuthn/passkeys, protected APIs and privacy-aware security architecture. It is an experimental project, not a production security certification or automatic GDPR compliance solution.
+
+<!-- search-discovery-summary -->
