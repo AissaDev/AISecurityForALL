@@ -169,6 +169,20 @@ class DemoApiControllerSecurityTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void contentSecurityPolicyBlocksInlineScriptsAndStyles() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/demo/session"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String policy = result.getResponse().getHeader("Content-Security-Policy");
+        assertNotNull(policy);
+        assertTrue(policy.contains("script-src 'self'"));
+        assertTrue(policy.contains("style-src 'self'"));
+        assertTrue(policy.contains("frame-ancestors 'none'"));
+        assertFalse(policy.contains("unsafe-inline"));
+    }
+
     private static String hash(String value) throws Exception {
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
         return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
