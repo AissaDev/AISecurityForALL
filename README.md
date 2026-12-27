@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/AissaDev/AISecurityForALL/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AissaDev/AISecurityForALL/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-blue">
-  <img alt="License Apache 2.0" src="https://img.shields.io/badge/License-Apache--2.0-green">
+  <img alt="License MIT" src="https://img.shields.io/badge/License-Apache--2.0-green">
   <img alt="Project status" src="https://img.shields.io/badge/Status-Prototype-orange">
 </p>
 
@@ -155,7 +155,7 @@ Les contributions doivent privilégier les standards éprouvés, les tests de s�
 
 ## Licence
 
-Apache License 2.0 — voir [LICENSE](LICENSE).
+MIT License — voir [LICENSE](LICENSE).
 
 ---
 
