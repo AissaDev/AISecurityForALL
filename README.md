@@ -4,7 +4,7 @@
 
 <h1 align="center">AISecurityForALL</h1>
 <p align="center">
-  <strong>Open Source • Data-Centric Cybersecurity</strong><br>
+  <strong>Source Available • Data-Centric Cybersecurity</strong><br>
   Construire un numérique plus sûr, où les données restent protégées même lorsqu'un système est compromis.
 </p>
 
