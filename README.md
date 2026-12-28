@@ -4,14 +4,14 @@
 
 <h1 align="center">AISecurityForALL</h1>
 <p align="center">
-  <strong>Source Available • Data-Centric Cybersecurity</strong><br>
+  <strong>Open Source • Data-Centric Cybersecurity</strong><br>
   Construire un numérique plus sûr, où les données restent protégées même lorsqu'un système est compromis.
 </p>
 
 <p align="center">
   <a href="https://github.com/AissaDev/AISecurityForALL/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AissaDev/AISecurityForALL/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-blue">
-  <img alt="License MITNC-1.0" src="https://img.shields.io/badge/License-MITNC--1.0-red">
+  <img alt="License Apache 2.0" src="https://img.shields.io/badge/License-Apache--2.0-green">
   <img alt="Project status" src="https://img.shields.io/badge/Status-Prototype-orange">
 </p>
 
@@ -21,7 +21,7 @@
 
 Les cyberattaques ne visent pas seulement des pages de connexion : elles cherchent des identifiants, des API, des serveurs, des prestataires, des sauvegardes et surtout des données exploitables.
 
-**AISecurityForALL** est un projet à code source disponible qui explore une approche complémentaire : placer la donnée au centre de la défense. Notre ambition est d'aider les entreprises, les associations, les services publics et les organisations qui traitent des données personnelles à réduire les risques de fuite, d'accès abusif et d'exploitation de données.
+**AISecurityForALL** est un projet open source qui explore une approche complémentaire : placer la donnée au centre de la défense. Notre ambition est d'aider les entreprises, les associations, les services publics et les organisations qui traitent des données personnelles à réduire les risques de fuite, d'accès abusif et d'exploitation de données.
 
 Nous voulons construire une architecture réutilisable, auditable et progressive — pas promettre une sécurité absolue ni une conformité RGPD automatique. Toute mise en production devra être évaluée, auditée et adaptée aux obligations applicables.
 
@@ -155,7 +155,7 @@ Les contributions doivent privilégier les standards éprouvés, les tests de s�
 
 ## Licence
 
-MIT + NO CLAUDE License (MITNC-1.0) — voir [LICENSE](LICENSE). Il s'agit d'une licence personnalisée à disponibilité du code source, non approuvée par l'OSI. Les composants tiers conservent leurs licences respectives.
+Apache License 2.0 — voir [LICENSE](LICENSE).
 
 ---
 
@@ -166,6 +166,6 @@ MIT + NO CLAUDE License (MITNC-1.0) — voir [LICENSE](LICENSE). Il s'agit d'une
 
 ## Project discovery
 
-AISecurityForALL is a source-available, data-centric cybersecurity project exploring protection of sensitive information through strong identity, least-privilege authorization, encryption, isolated trust zones, audit trails and misuse detection. Its reference demonstrations use synthetic data to explore secure access patterns, WebAuthn/passkeys, protected APIs and privacy-aware security architecture. It is an experimental project, not a production security certification or automatic GDPR compliance solution.
+AISecurityForALL is an open-source, data-centric cybersecurity project exploring protection of sensitive information through strong identity, least-privilege authorization, encryption, isolated trust zones, audit trails and misuse detection. Its reference demonstrations use synthetic data to explore secure access patterns, WebAuthn/passkeys, protected APIs and privacy-aware security architecture. It is an experimental project, not a production security certification or automatic GDPR compliance solution.
 
 <!-- search-discovery-summary -->
